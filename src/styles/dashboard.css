@@ -1,0 +1,308 @@
+﻿.publisher-page {
+  gap: 16px;
+}
+.publisher-page .bill-heading .actions button {
+  min-height: 38px;
+}
+.publisher-page .compact {
+  justify-self: center;
+  gap: 14px;
+}
+.publisher-page .bill-plan .manage-plan {
+  color: #8ef7db;
+  width: fit-content;
+  font-weight: 500;
+}
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.dash-stats .bill-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px;
+}
+.dash-stats strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.dash-stats .bill-card:nth-child(2) .bill-icon {
+  color: light-dark(#245baa, #abcaff);
+  background: light-dark(#eaf2ff, #213557);
+}
+.dash-stats .bill-card:nth-child(3) .bill-icon {
+  color: light-dark(#734dac, #cbb2ff);
+  background: light-dark(#f1ecff, #352e50);
+}
+.dash-posts,
+.dash-shops {
+  display: grid;
+  gap: 10px;
+  margin-top: 5px;
+}
+.dash-posts h2 span {
+  font-size: 12px;
+  display: inline-block;
+  vertical-align: middle;
+  padding: 3px 7px;
+  background: var(--tint);
+  color: var(--accent);
+  border-radius: var(--corner);
+}
+.dash-filters,
+.dash-empty,
+.dash-actions,
+.dash-meta,
+.dash-meta span,
+.dash-activity span,
+.dash-labels {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dash-filters select {
+  font-size: 12px;
+  width: auto;
+  min-height: 36px;
+  padding: 6px 9px;
+}
+.dash-post,
+.dash-shops .bill-card {
+  padding: 14px;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+.dash-post:is(:hover, :focus-within) {
+  border-color: var(--accent);
+  box-shadow: 0 4px 16px #08796e12;
+}
+.dash-body {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) minmax(150px, auto) 276px;
+  gap: 16px;
+  align-items: center;
+}
+.dash-photo {
+  height: 80px;
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  color: var(--accent);
+  overflow: hidden;
+  border-radius: var(--corner);
+}
+.dash-photo img {
+  width: 100%;
+  height: 80px;
+  object-fit: cover;
+}
+.dash-info {
+  display: grid;
+  gap: 6px;
+}
+.dash-labels,
+.dash-meta,
+.dash-activity {
+  font-size: 11px;
+  color: var(--muted);
+}
+.dash-labels,
+.dash-meta,
+.dash-actions {
+  flex-wrap: wrap;
+}
+.dash-activity {
+  display: grid;
+  gap: 7px;
+  padding-left: 15px;
+  border-left: 1px solid var(--border);
+}
+.dash-meta {
+  gap: 4px 12px;
+}
+.dash-meta span {
+  gap: 4px;
+}
+.dash-post svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+.dash-labels b {
+  color: var(--ink);
+}
+.post-state {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-weight: 500;
+  text-transform: capitalize;
+  border-radius: var(--corner);
+  padding: 2px 8px;
+  background: var(--bg);
+}
+.post-state:before {
+  content: "";
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.post-state[data-state="live"] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.post-state:is([data-state="pending"], [data-state="scheduled"]) {
+  background: light-dark(#fff5d9, #493519);
+  color: light-dark(#885600, #ffd87c);
+}
+.post-state:is([data-state="rejected"], [data-state="expired"]) {
+  background: light-dark(#fff0ec, #46202a);
+  color: light-dark(#a73328, #ffaca1);
+}
+.dash-actions {
+  gap: 6px;
+  justify-content: flex-end;
+}
+.dash-actions :is(button, .btn) {
+  gap: 5px;
+  min-height: 34px;
+  padding: 7px 10px;
+}
+.dash-actions a.btn {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: transparent;
+}
+.dash-actions a.btn:hover {
+  border-color: var(--accent);
+}
+.dash-post form {
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  padding: 16px 0 0;
+  gap: 12px;
+}
+.dash-post form > label,
+.dash-post form > .stack {
+  width: min(100%, 680px);
+}
+.dash-post form > button {
+  width: fit-content;
+}
+.dash-empty {
+  justify-content: center;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+@media (max-width: 1020px) {
+  .dash-body {
+    grid-template-columns: 90px 1fr auto;
+    gap: 10px 14px;
+  }
+  .dash-photo {
+    grid-row: 1/3;
+  }
+  .dash-activity {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+  }
+  .dash-actions {
+    grid-row: 1/3;
+    grid-column: 3;
+    max-width: 240px;
+  }
+}
+@media (max-width: 760px) {
+  .dash-body {
+    grid-template-columns: 72px 1fr;
+  }
+  .dash-actions,
+  .dash-activity {
+    grid-column: 1/-1;
+    grid-row: auto;
+    max-width: none;
+  }
+  .dash-activity {
+    justify-content: flex-start;
+    gap: 16px;
+  }
+  .dash-actions {
+    justify-content: flex-start;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .dash-photo {
+    grid-row: 1;
+    height: 72px;
+  }
+  .dash-photo img {
+    height: 72px;
+  }
+  .dash-stats {
+    gap: 8px;
+  }
+  .dash-stats .bill-card {
+    display: grid;
+    gap: 6px;
+    padding: 11px;
+  }
+  .dash-stats small {
+    font-size: 11px;
+  }
+  .dash-filters {
+    width: 100%;
+  }
+  .dash-filters .invoice-search {
+    flex: 1;
+  }
+  .dash-filters select {
+    flex: none;
+  }
+  .dash-info h3 {
+    font-size: 14px;
+  }
+  .dash-post {
+    padding: 12px;
+  }
+  .dash-labels {
+    gap: 5px;
+  }
+  .publisher-page .bill-heading {
+    gap: 10px;
+  }
+}
+@media (max-width: 430px) {
+  .dash-stats .bill-card {
+    padding: 9px 6px;
+    align-content: start;
+  }
+  .dash-stats small {
+    font-size: 10px;
+  }
+  .dash-stats strong {
+    font-size: 18px;
+  }
+  .dash-stats .bill-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .dash-actions {
+    gap: 5px;
+  }
+  .dash-actions :is(button, .btn) {
+    padding: 7px 8px;
+  }
+  .dash-filters .invoice-search input {
+    font-size: 16px;
+  }
+  .dash-filters input::placeholder {
+    font-size: 11px;
+  }
+}

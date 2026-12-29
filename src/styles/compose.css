@@ -1,0 +1,208 @@
+﻿.compose-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.compose-main,
+.compose-side,
+.compose-section,
+.compose-summary,
+.compose-pair {
+  display: grid;
+  gap: 14px;
+}
+.compose-side {
+  position: sticky;
+  top: 16px;
+}
+.compose-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.compose-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+}
+.compose-section h2 svg.lucide {
+  color: var(--accent);
+  width: 18px;
+  height: 18px;
+}
+.compose-section label {
+  font-size: 12px;
+  gap: 5px;
+}
+.compose-section small {
+  font-size: 11px;
+  font-weight: 400;
+}
+.compose-section :is(input, select, textarea) {
+  min-height: 38px;
+  padding: 8px 10px;
+  transition: border-color 0.15s;
+}
+.compose-section :is(input, select, textarea):hover {
+  border-color: var(--accent);
+}
+.compose-section :is(input, textarea)::placeholder {
+  color: var(--muted);
+  font-size: 12px;
+}
+.compose-section textarea {
+  resize: vertical;
+  min-height: 74px;
+  line-height: 1.55;
+}
+.compose-section .stack {
+  gap: 12px;
+}
+.compose-section .picker {
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.compose-cover,
+.compose-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--bg);
+  border-radius: var(--corner);
+  color: var(--muted);
+  font-size: 12px;
+}
+.compose-cover {
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--tint), var(--bg));
+}
+.compose-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.compose-cover svg.lucide,
+.compose-upload svg.lucide {
+  width: 25px;
+  height: 25px;
+  color: var(--accent);
+}
+.compose-summary {
+  gap: 7px;
+}
+.compose-summary h3 {
+  font-size: 17px;
+}
+.compose-summary b,
+.compose-upload b {
+  color: var(--accent);
+}
+.compose-summary p {
+  font-size: 12px;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.compose-summary h3,
+.compose-summary .listing-area {
+  max-height: 6em;
+  overflow: auto;
+}
+.compose-upload {
+  position: relative;
+  border: 1px dashed var(--border);
+  padding: 18px 8px;
+  text-align: center;
+}
+.compose-upload:is(:hover, :focus-within, [data-drag="true"]) {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.compose-upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.compose-thumbs {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.compose-thumbs > div {
+  position: relative;
+}
+.compose-thumbs button:first-child {
+  width: 90px;
+  height: 74px;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+}
+.compose-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.compose-thumbs span,
+.compose-thumbs button:last-child {
+  position: absolute;
+  background: #102336de;
+  color: white;
+  border: 0;
+  padding: 3px 6px;
+  font-size: 10px;
+}
+.compose-thumbs span {
+  bottom: 0;
+  left: 0;
+}
+.compose-thumbs button:last-child {
+  top: 3px;
+  right: 3px;
+  min-height: 24px;
+  padding: 4px;
+}
+.compose-thumbs button:last-child svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 850px) {
+  .compose-form {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .compose-side {
+    position: static;
+  }
+  .compose-cover {
+    max-height: 200px;
+  }
+  .compose-section :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 540px) {
+  .compose-pair {
+    grid-template-columns: 1fr;
+  }
+  .compose-section,
+  .compose-pair {
+    gap: 11px;
+  }
+  .compose-section .split {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-height: 660px) {
+  .compose-side {
+    position: static;
+  }
+}

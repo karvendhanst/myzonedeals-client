@@ -1,0 +1,92 @@
+.canvas,
+.picker {
+  background-color: light-dark(#f3f5f7, #172538);
+  background-image:
+    linear-gradient(30deg, transparent 49%, var(--border) 50%, transparent 51%),
+    linear-gradient(-30deg, transparent 49%, var(--border) 50%, transparent 51%);
+  background-size: 90px 52px;
+}
+.canvas .mapProgress {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  border: 1px solid var(--border);
+  background: var(--paper);
+  font-size: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 4px 18px #091c3420;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mapProgress svg,
+.areaLabel svg {
+  color: var(--accent);
+}
+.mapProgress:not(.failed):after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  height: 2px;
+  background: var(--accent);
+  animation: loadingMap 1.6s ease-in-out infinite;
+}
+@keyframes loadingMap {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(240%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mapProgress:not(.failed):after {
+    animation: none;
+    width: 100%;
+  }
+}
+.mapProgress button,
+.areaLabel button {
+  min-height: 32px;
+  padding: 5px 9px;
+  pointer-events: auto;
+  font-size: 12px;
+}
+.canvas:has(.mapProgress) .areaBtn {
+  display: none;
+}
+.toolbar {
+  flex-wrap: wrap;
+}
+.areaLabel {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 12px;
+  max-width: 100%;
+}
+.areaLabel span {
+  max-width: 200px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+@media (max-width: 720px) {
+  .areaLabel {
+    width: 100%;
+  }
+  .areaLabel button {
+    margin-left: auto;
+  }
+  .canvas .mapProgress {
+    top: 8px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+  }
+}

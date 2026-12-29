@@ -1,0 +1,171 @@
+.hero .neighbourhood {
+  --street: light-dark(#a1b6c4, #1e344b);
+  --stripe: light-dark(#f8fafb, #658098);
+  --walk: light-dark(#e9e9db, #40536b);
+  --curb: light-dark(#a1a9b2, #16283c);
+  --grass: light-dark(#96d5ad, #22615c);
+  --leaves: light-dark(#3ab88c, #1db798);
+  --face: light-dark(#fff3da, #536984);
+  --side: light-dark(#a4bbcc, #354361);
+  --roof: light-dark(#f9fcfd, #637893);
+  --ridge: light-dark(#ffffff, #9caec5);
+  --lit: light-dark(#f8d582, #ffce88);
+  --glass: light-dark(#4c819b, #172c4b);
+  --display: light-dark(#51859b, #efac67);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  container-type: inline-size;
+  min-height: 390px;
+}
+.district {
+  position: relative;
+  flex: 1;
+  isolation: isolate;
+  overflow: hidden;
+}
+.streets {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.district:before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 40%, #05193730);
+}
+.district .place {
+  --label: light-dark(#fff, #102137);
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: 7px 11px;
+  gap: 6px;
+  font-size: 12px;
+  min-height: 35px;
+  background: var(--label);
+  color: var(--ink);
+  border: 1px solid #ffffff40;
+  box-shadow:
+    0 4px 12px #03152840,
+    0 1px 3px #03152826;
+  transition:
+    transform 0.18s,
+    background 0.18s,
+    box-shadow 0.18s;
+}
+.place svg.lucide {
+  color: light-dark(var(--place), #a4e9ef);
+  stroke-width: 2;
+}
+.place:after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 6px);
+  border: 6px solid transparent;
+  border-top-color: var(--label);
+}
+.place:before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.district .place:hover,
+.district .place:focus-visible {
+  transform: translate(-50%, calc(-50% - 4px));
+  z-index: 4;
+}
+.district .place[aria-pressed="true"] {
+  --label: var(--place);
+  color: white;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 7px #ffffff38,
+    0 8px 20px #081f4280;
+  z-index: 3;
+}
+.place[aria-pressed="true"] svg.lucide {
+  color: white;
+}
+.district .place:focus-visible {
+  outline: 3px solid #ffbd4a;
+  outline-offset: 5px;
+}
+.districtBar {
+  padding: 14px 18px;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid var(--border);
+}
+.districtBar .line {
+  gap: 5px;
+}
+.districtBar button {
+  padding: 0;
+  width: 36px;
+  min-height: 38px;
+}
+.districtBar h3 {
+  font-size: 14px;
+}
+.districtBar small {
+  font-size: 11px;
+}
+.districtBar .primary {
+  margin-left: auto;
+  min-height: 38px;
+  font-size: 12px;
+}
+
+@container (max-width:470px) {
+  .district .place {
+    font-size: 11px;
+    gap: 4px;
+    padding: 6px 8px;
+  }
+  .place svg.lucide {
+    width: 15px;
+    height: 15px;
+  }
+  .districtBar {
+    padding: 10px;
+    gap: 10px;
+    min-height: 76px;
+  }
+  .districtBar .primary span {
+    display: none;
+  }
+  .districtBar .primary {
+    padding: 8px 10px;
+  }
+}
+@container (max-width:340px) {
+  .district .place {
+    font-size: 10px;
+    padding: 5px 6px;
+  }
+  .districtBar button {
+    width: 34px;
+  }
+  .districtBar .line {
+    gap: 3px;
+  }
+}
+@media (max-width: 720px) {
+  .hero .neighbourhood {
+    min-height: clamp(340px, 76vw, 440px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .district .place {
+    transition: none;
+  }
+}

@@ -1,134 +1,294 @@
-import { useState } from 'react';
-import { Box, Grid } from '@mui/material';
-import LeftPanel from '../components/auth/LeftPanel';
-import SignupForm from '../components/auth/SignupForm';
-import OtpForm from '../components/auth/OtpForm';
-import LoginForm from '../components/auth/LoginForm';
-import { useNavigate } from 'react-router-dom';
-import useAuthStore from '../store/authStore';
-
-const STEPS = {
-  SIGNUP: 'signup',
-  OTP: 'otp',
-  LOGIN: 'login',
+import icon from "../assets/myzonedeals-icon.svg";
+import CodeFields from "./CodeFields";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { GoogleLogin, useGoogleOAuth } from "@react-oauth/google";
+import { Eye, EyeOff, Store, UserRound, ArrowRight } from "lucide-react";
+import { api, cache, dashboard } from "../api/client";
+const modes = {
+  login: ["Welcome back", "Sign in to manage your listings.", "Sign in"],
+  signup: [
+    "Create your account",
+    "Choose how you want to publish.",
+    "Create account",
+  ],
+  "verify-email": [
+    "Verify your email",
+    "Enter the six-digit code sent to ",
+    "Verify and continue",
+  ],
+  "forgot-password": [
+    "Forgot password?",
+    "We’ll email you a temporary reset code.",
+    "Send reset code",
+  ],
+  "reset-password": [
+    "Choose a new password",
+    "Enter the reset code sent to ",
+    "Reset password",
+  ],
 };
-
-const SESSION_STEP_KEY = 'dealer_portal_step';
-const SESSION_EMAIL_KEY = 'dealer_portal_email';
-
-export default function DealerPortal() {
-  const [step, setStep] = useState(
-    () => sessionStorage.getItem(SESSION_STEP_KEY) || STEPS.SIGNUP
-  );
-  const [registeredEmail, setRegisteredEmail] = useState(
-    () => sessionStorage.getItem(SESSION_EMAIL_KEY) || ''
-  );
-  // true only when OTP was freshly sent (not restored from sessionStorage)
-  const [otpJustSent, setOtpJustSent] = useState(false);
-  const navigate = useNavigate();
-  const { login: authLogin } = useAuthStore();
-
-  const goToStep = (nextStep, email = registeredEmail) => {
-    setStep(nextStep);
-    sessionStorage.setItem(SESSION_STEP_KEY, nextStep);
-    if (email) {
-      setRegisteredEmail(email);
-      sessionStorage.setItem(SESSION_EMAIL_KEY, email);
+export default function DealerPortal({ mode }) {
+  const nav = useNavigate();
+  const { scriptLoadedSuccessfully } = useGoogleOAuth();
+  const [role, setRole] = useState(
+      new URLSearchParams(location.search).get("role") === "shop_owner"
+        ? "shop_owner"
+        : "individual",
+    ),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [show, setShow] = useState(false),
+    [pass, setPass] = useState(""),
+    [two, setTwo] = useState(false);
+  const saved = sessionStorage.getItem("verification-email") || "";
+  const signup = mode === "signup",
+    login = mode === "login",
+    verify = mode === "verify-email",
+    reset = mode === "reset-password",
+    forgot = mode === "forgot-password";
+  const [codeVersion, resetFields] = useState(0);
+  const [wait, setWait] = useState(verify || reset ? 45 : 0);
+  useEffect(() => {
+    if (wait) {
+      const t = setTimeout(() => setWait(wait - 1), 1000);
+      return () => clearTimeout(t);
     }
-  };
-
-  const clearSession = () => {
-    sessionStorage.removeItem(SESSION_STEP_KEY);
-    sessionStorage.removeItem(SESSION_EMAIL_KEY);
-  };
-
-  const handleSignupSuccess = (email) => {
-    setOtpJustSent(true);
-    goToStep(STEPS.OTP, email);
-  };
-
-  const handleOtpSuccess = (data) => {
-    clearSession();
-    if (data?.token) {
-      authLogin(data.token);
-      navigate('/add-shop');
-    } else {
-      goToStep(STEPS.LOGIN);
+  }, [wait]);
+  const [heading, sub, action] = modes[mode];
+  async function request(route, data) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api("/auth/" + route, data);
+      if (result.user) {
+        cache.clear();
+        cache.setQueryData(["/auth/me"], result);
+        sessionStorage.removeItem("verification-email");
+        nav(dashboard(result.user), { replace: true });
+        return;
+      }
+      if (route === "reset-password") {
+        nav("/login?reset=1");
+        return;
+      }
+      if (route === "resend-otp" || reset) {
+        resetFields((n) => n + 1);
+        setWait(45);
+        return;
+      }
+      sessionStorage.setItem(
+        "verification-email",
+        result.verify || result.email,
+      );
+      nav(forgot ? "/reset-password" : "/verify-email");
+    } catch (e) {
+      setError(e.message);
+      if (e.message.includes("authenticator")) setTwo(true);
+    } finally {
+      setBusy(false);
     }
-  };
-
-  const handleUnverifiedEmail = (email) => goToStep(STEPS.OTP, email);
-
-  const handleSwitchToLogin = () => goToStep(STEPS.LOGIN);
-  const handleSwitchToSignup = () => {
-    clearSession();
-    setStep(STEPS.SIGNUP);
-    setRegisteredEmail('');
-  };
-
+  }
+  function submit(e) {
+    e.preventDefault();
+    const b = Object.fromEntries(new FormData(e.currentTarget));
+    request(signup ? "register" : verify ? "verify-otp" : mode, {
+      ...b,
+      remember: !!b.remember,
+      role,
+    });
+  }
   return (
-    <Grid
-      container
-      sx={{
-        minHeight: '100vh',
-        bgcolor: '#FAFAF8',
-      }}
-    >
-      {/* Left decorative panel - Hidden on mobile */}
-      <Grid
-        item
-        xs={false}
-        md={7}
-        lg={8}
-        sx={{
-          display: { xs: 'none', md: 'block' },
-          overflow: 'hidden',
-          position: 'relative'
-        }}
+    <main className="auth">
+      <form
+        className={
+          "panel stack accountCard " +
+          (login || signup ? "wideCard " : "") +
+          mode
+        }
+        onSubmit={submit}
       >
-        <LeftPanel />
-      </Grid>
-
-      {/* Right form panel */}
-      <Grid
-        item
-        xs={12}
-        md={5}
-        lg={4}
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          py: { xs: 4, md: 6 },
-          px: { xs: 2.5, sm: 6, md: 4, lg: 8 },
-          width: {xs: "100%", md: "39%"},
-          mx: "auto"
-        }}
-      >
-        <Box sx={{width: '100%'}}>
-          {step === STEPS.SIGNUP && (
-            <SignupForm
-              onSuccess={handleSignupSuccess}
-              onSwitchToLogin={handleSwitchToLogin}
-            />
+        <div className="authHeading">
+          <img src={icon} width="36" height="36" alt="" />
+          <div>
+            <h1>{heading}</h1>
+            <p>
+              {verify || reset
+                ? saved
+                  ? sub + saved
+                  : "Enter your email and the code we sent you."
+                : sub}
+            </p>
+          </div>
+        </div>
+        {login && location.search.includes("reset=1") && (
+          <small>Password updated. Sign in to continue.</small>
+        )}
+        {signup && (
+          <div className="split">
+            {[
+              ["individual", "Individual", UserRound],
+              ["shop_owner", "Business owner", Store],
+            ].map((entry) => {
+              const [key, label, Icon] = entry;
+              return (
+                <button
+                  type="button"
+                  key={key}
+                  aria-label={label}
+                  aria-pressed={role === key}
+                  onClick={() => setRole(key)}
+                >
+                  <Icon />
+                  <span>
+                    {label}
+                    <small>
+                      {key === "individual"
+                        ? "Rent, sell or host an event"
+                        : "Register a shop and post offers"}
+                    </small>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {(signup || login) &&
+          scriptLoadedSuccessfully &&
+          import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+            <>
+              <div className="google">
+                <GoogleLogin
+                  onSuccess={({ credential }) =>
+                    request("google", {
+                      credential,
+                      role: signup ? role : undefined,
+                    })
+                  }
+                  onError={() => setError("Google sign-in failed.")}
+                  shape="rectangular"
+                />
+              </div>
+              <div className="divider">or continue with email</div>
+            </>
           )}
-          {step === STEPS.OTP && (
-            <OtpForm
-              email={registeredEmail}
-              onSuccess={handleOtpSuccess}
-              onBack={handleSwitchToSignup}
-              initialSent={otpJustSent}
-              onInitialToastShown={() => setOtpJustSent(false)}
-            />
+        <div className="formFields">
+          {signup && (
+            <label>
+              Full name
+              <input name="name" required maxLength="80" autoComplete="name" />
+            </label>
           )}
-          {step === STEPS.LOGIN && (
-            <LoginForm 
-              onSwitchToSignup={handleSwitchToSignup} 
-              onUnverifiedEmail={handleUnverifiedEmail}
-            />
+          {!(reset || verify) || !saved ? (
+            <label>
+              Email address
+              <input
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                required
+              />
+            </label>
+          ) : (
+            <input type="hidden" name="email" value={saved} />
           )}
-        </Box>
-      </Grid>
-    </Grid>
+          {(verify || reset || two) && (
+            <CodeFields key={codeVersion} authenticator={two} />
+          )}
+          {!forgot && !verify && (
+            <label>
+              {reset ? "New password" : "Password"}
+              <span className="password">
+                <input
+                  name="password"
+                  minLength={login ? 1 : 10}
+                  type={show ? "text" : "password"}
+                  autoComplete={login ? "current-password" : "new-password"}
+                  value={pass}
+                  onChange={(e) => setPass(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  className="plain"
+                  aria-label={show ? "Hide password" : "Show password"}
+                  onClick={() => setShow(!show)}
+                >
+                  {show ? <EyeOff /> : <Eye />}
+                </button>
+              </span>
+              {!login && (
+                <small>
+                  {pass.length < 10
+                    ? "Use at least 10 characters"
+                    : pass.length >= 14
+                      ? "Long password"
+                      : "Minimum length met"}
+                </small>
+              )}
+            </label>
+          )}
+        </div>
+        {login && (
+          <div className="row">
+            <label className="line">
+              <input name="remember" type="checkbox" /> Remember me
+            </label>
+            <Link to="/forgot-password">Forgot password?</Link>
+          </div>
+        )}
+        {signup && (
+          <small>
+            No card needed. Your free trial starts when your first post goes
+            live.
+          </small>
+        )}
+        {error && (
+          <div role="alert">
+            {error}{" "}
+            {error.includes("already exists") && (
+              <Link to="/login">Sign in</Link>
+            )}
+          </div>
+        )}
+        <button className="primary" disabled={busy}>
+          {busy ? "Please wait…" : action}
+          <ArrowRight />
+        </button>
+        {(verify || reset) && saved && (
+          <button
+            type="button"
+            disabled={busy || !!wait}
+            onClick={() =>
+              request(reset ? "forgot-password" : "resend-otp", {
+                email: saved,
+              })
+            }
+          >
+            Resend code {wait ? "in " + wait + "s" : ""}
+          </button>
+        )}
+        <div className="center">
+          {login
+            ? "New to MyZoneDeals? "
+            : signup
+              ? "Already registered? "
+              : ""}
+          <Link to={login ? "/signup" : "/login"}>
+            {login ? "Create account" : signup ? "Sign in" : "Back to sign in"}
+          </Link>
+        </div>
+        <small className="authPolicies">
+          {signup ? "By creating an account you agree to the " : ""}
+          <Link to="/terms">
+            {signup ? "terms and conditions" : "Terms and conditions"}
+          </Link>{" "}
+          &middot; <Link to="/privacy">Privacy policy</Link> &middot;{" "}
+          <Link to="/contact">Help</Link>
+        </small>
+      </form>
+    </main>
   );
 }
