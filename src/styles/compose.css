@@ -23,7 +23,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 15px;
+  font-size: var(--text-subheading);
 }
 .compose-section h2 svg.lucide {
   color: var(--accent);
@@ -31,24 +31,24 @@
   height: 18px;
 }
 .compose-section label {
-  font-size: 12px;
+  font-size: var(--text-label);
   gap: 5px;
 }
 .compose-section small {
-  font-size: 11px;
+  font-size: var(--text-caption);
   font-weight: 400;
 }
-.compose-section :is(input, select, textarea) {
+.compose-section :is(input, textarea) {
   min-height: 38px;
   padding: 8px 10px;
   transition: border-color 0.15s;
 }
-.compose-section :is(input, select, textarea):hover {
+.compose-section :is(input, textarea):hover {
   border-color: var(--accent);
 }
 .compose-section :is(input, textarea)::placeholder {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-label);
 }
 .compose-section textarea {
   resize: vertical;
@@ -72,7 +72,7 @@
   background: var(--bg);
   border-radius: var(--corner);
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-label);
 }
 .compose-cover {
   aspect-ratio: 16/9;
@@ -94,14 +94,14 @@
   gap: 7px;
 }
 .compose-summary h3 {
-  font-size: 17px;
+  font-size: var(--text-title);
 }
 .compose-summary b,
 .compose-upload b {
   color: var(--accent);
 }
 .compose-summary p {
-  font-size: 12px;
+  font-size: var(--text-label);
   white-space: pre-line;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -158,7 +158,7 @@
   color: white;
   border: 0;
   padding: 3px 6px;
-  font-size: 10px;
+  font-size: var(--text-micro);
 }
 .compose-thumbs span {
   bottom: 0;
@@ -185,8 +185,8 @@
   .compose-cover {
     max-height: 200px;
   }
-  .compose-section :is(input, select, textarea) {
-    font-size: 16px;
+  .compose-section :is(input, textarea) {
+    font-size: var(--text-touch-input);
   }
 }
 @media (max-width: 540px) {

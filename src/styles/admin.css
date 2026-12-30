@@ -3,17 +3,17 @@
   gap: 18px;
   padding: 24px 0 48px;
   max-width: 1160px;
-  font-size: 13px;
+  font-size: var(--text-body);
   overflow-wrap: anywhere;
 }
 .admin-page button,
-.admin-page select {
-  font-size: 12px;
+.admin-page .dropdown-trigger {
+  font-size: var(--text-label);
   min-height: 36px;
   padding: 7px 11px;
 }
 .admin-top h1 {
-  font-size: 22px;
+  font-size: var(--text-heading);
 }
 .admin-top h1 svg.lucide {
   color: var(--accent);
@@ -63,7 +63,7 @@
   opacity: 0.65;
 }
 .admin-metrics button strong {
-  font-size: 25px;
+  font-size: var(--text-metric);
   font-variant-numeric: tabular-nums;
 }
 .admin-metrics button:is(:hover, :focus-visible) {
@@ -97,7 +97,7 @@
   margin-left: auto;
   border-radius: var(--corner);
   background: var(--bg);
-  font-size: 11px;
+  font-size: var(--text-caption);
   padding: 2px 6px;
 }
 .admin-menu button[aria-pressed="true"] span {
@@ -110,7 +110,7 @@
   gap: 14px;
 }
 .admin-content h2 {
-  font-size: 17px;
+  font-size: var(--text-title);
 }
 .admin-filters,
 .admin-queue,
@@ -124,7 +124,7 @@
   justify-content: flex-end;
 }
 .admin-queue button {
-  font-size: 11px;
+  font-size: var(--text-caption);
   min-height: 30px;
   padding: 5px 10px;
 }
@@ -135,14 +135,14 @@
   flex: 1;
   max-width: 360px;
 }
-.admin-filters select {
+.admin-filters .dropdown-trigger {
   width: auto;
   max-width: 45%;
   text-transform: capitalize;
 }
 .admin-filters small {
   margin-left: auto;
-  font-size: 11px;
+  font-size: var(--text-caption);
 }
 .admin-record {
   display: flex;
@@ -158,7 +158,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 7px;
-  font-size: 14px;
+  font-size: var(--text-body);
   letter-spacing: -0.02em;
 }
 .admin-record small {
@@ -167,7 +167,7 @@
 .admin-badge {
   padding: 3px 7px;
   border-radius: var(--corner);
-  font-size: 10px;
+  font-size: var(--text-micro);
   font-weight: 500;
   background: var(--bg);
   color: var(--muted);
@@ -201,7 +201,7 @@
   gap: 9px;
 }
 .admin-listing p {
-  font-size: 13px;
+  font-size: var(--text-body);
   white-space: pre-wrap;
 }
 .admin-photos {
@@ -247,7 +247,7 @@
   margin-bottom: 6px;
 }
 .admin-empty p {
-  font-size: 12px;
+  font-size: var(--text-label);
 }
 .admin-empty .plain {
   color: var(--accent);
@@ -257,7 +257,7 @@
     padding-inline: 12px;
   }
   .admin-metrics button span {
-    font-size: 11px;
+    font-size: var(--text-caption);
     gap: 6px;
   }
   .admin-metrics button svg:last-child {
@@ -289,7 +289,7 @@
   }
   .admin-menu button {
     justify-content: center;
-    font-size: 11px;
+    font-size: var(--text-caption);
     min-height: 40px;
   }
   .admin-menu button span {
@@ -312,13 +312,13 @@
     border-top: 1px solid #ffffff30;
   }
   .admin-metrics button strong {
-    font-size: 20px;
+    font-size: var(--text-heading);
   }
   .admin-top {
     gap: 10px;
   }
   .admin-top h1 {
-    font-size: 20px;
+    font-size: var(--text-heading);
   }
   .admin-panel {
     padding: 14px;
@@ -327,10 +327,10 @@
     flex-basis: 100%;
     max-width: none;
   }
-  .admin-filters:not(:has(select)) .invoice-search {
+  .admin-filters:not(:has(.dropdown-trigger)) .invoice-search {
     flex: 1;
   }
-  .admin-filters select {
+  .admin-filters .dropdown-trigger {
     max-width: 75%;
   }
   .admin-empty {
@@ -347,16 +347,16 @@
   }
   .admin-menu button span {
     padding: 1px 3px;
-    font-size: 10px;
+    font-size: var(--text-micro);
   }
   .admin-metrics button {
     padding: 8px 6px;
   }
   .admin-metrics button span {
-    font-size: 10px;
+    font-size: var(--text-micro);
   }
   .admin-top button {
-    font-size: 11px;
+    font-size: var(--text-caption);
     padding: 6px 9px;
   }
 }

@@ -7,20 +7,20 @@
 }
 .publisher-page .bill-heading h1,
 .admin-page .admin-top h1 {
-  font-size: clamp(24px, 2.3vw, 32px);
+  font-size: var(--text-page);
 }
 .workspace-label {
   text-transform: uppercase;
   color: var(--accent);
   letter-spacing: 0.12em;
   font-weight: 600;
-  font-size: 11px;
+  font-size: var(--text-caption);
   margin-bottom: 3px;
 }
 .publisher-page .bill-heading .actions button,
 .admin-top .actions button {
   min-height: 42px;
-  font-size: 13px;
+  font-size: var(--text-label);
 }
 .publisher-page .bill-overview {
   gap: 18px;
@@ -50,11 +50,11 @@
   padding-bottom: 15px;
 }
 .posting-title h2 {
-  font-size: 16px;
+  font-size: var(--text-subheading);
   letter-spacing: -0.02em;
 }
 .posting-title span {
-  font-size: 12px;
+  font-size: var(--text-label);
   color: #d6f8ed;
 }
 .posting-title svg {
@@ -66,7 +66,7 @@
   gap: 14px;
 }
 .posting-meter h3 {
-  font-size: 14px;
+  font-size: var(--text-body);
   letter-spacing: -0.01em;
 }
 .posting-meter small {
@@ -99,12 +99,12 @@
   stroke: #ffd078;
 }
 .usage-ring strong {
-  font-size: 21px;
+  font-size: var(--text-heading);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .usage-ring strong span {
-  font-size: 12px;
+  font-size: var(--text-label);
   color: #d5f5ee;
   font-weight: 400;
 }
@@ -113,55 +113,36 @@
   gap: 10px;
 }
 .publisher-page .bill-account h2 {
-  font-size: 17px;
+  font-size: var(--text-title);
 }
 .publisher-page .bill-avatar {
   width: 46px;
   height: 46px;
   background: var(--tint);
   color: var(--accent);
-  font-size: 16px;
+  font-size: var(--text-subheading);
 }
 .publisher-page .bill-account .row {
   justify-content: start;
   gap: 8px;
 }
 .publisher-page .bill-account button.plain {
-  font-size: 12px;
+  font-size: var(--text-label);
   padding: 6px;
-}
-.publisher-page .dash-stats {
-  gap: 18px;
-}
-.publisher-page .dash-stats .bill-card {
-  padding: 18px 22px;
-  gap: 14px;
-}
-.publisher-page .dash-stats strong {
-  font-size: 25px;
-}
-.publisher-page .dash-stats .bill-icon {
-  height: 44px;
-  width: 44px;
-  border-radius: var(--corner);
-}
-.publisher-page .dash-stats svg {
-  width: 21px;
-  height: 21px;
 }
 .publisher-page :is(.dash-posts, .dash-shops) {
   gap: 14px;
   margin-top: 8px;
 }
 .publisher-page :is(.dash-posts, .dash-shops) h2 {
-  font-size: 21px;
+  font-size: var(--text-heading);
 }
 .publisher-page .dash-shops .bill-card {
   justify-content: flex-start;
   padding: 16px 20px;
   gap: 12px;
   font-weight: 500;
-  font-size: 14px;
+  font-size: var(--text-body);
 }
 .publisher-page .dash-shops .line > svg {
   color: var(--accent);
@@ -173,10 +154,10 @@
   border-radius: var(--corner);
 }
 .publisher-page .dash-info h3 {
-  font-size: 16px;
+  font-size: var(--text-subheading);
 }
 .publisher-page :is(.dash-labels, .dash-meta, .dash-activity) {
-  font-size: 12px;
+  font-size: var(--text-label);
 }
 .publisher-page .dash-actions :is(button, .btn) {
   min-height: 38px;
@@ -190,7 +171,7 @@
 .admin-page .admin-badge {
   border-radius: var(--corner);
   padding: 4px 10px;
-  font-size: 11px;
+  font-size: var(--text-caption);
 }
 .publisher-page .post-state[data-state="scheduled"] {
   color: light-dark(#315cb3, #b7d4ff);
@@ -212,14 +193,14 @@ body dialog:not(.photo-viewer)::backdrop {
   backdrop-filter: blur(5px);
 }
 body dialog.bill-modal h2 {
-  font-size: 20px;
+  font-size: var(--text-heading);
 }
 .publisher-page .compose-section {
   gap: 18px;
   padding: clamp(18px, 2vw, 28px);
 }
 .publisher-page .compose-section h2 {
-  font-size: 18px;
+  font-size: var(--text-title);
   gap: 12px;
 }
 .publisher-page .compose-section h2 svg.lucide {
@@ -231,17 +212,16 @@ body dialog.bill-modal h2 {
 }
 .publisher-page .compose-section label {
   gap: 7px;
-  font-size: 13px;
+  font-size: var(--text-label);
 }
 .publisher-page .compose-section small {
-  font-size: 12px;
+  font-size: var(--text-label);
   line-height: 1.6;
 }
 .publisher-page
   .compose-section
   :is(
     input:not([type="file"], [type="checkbox"], [type="radio"]),
-    select,
     textarea
   ) {
   min-height: 44px;
@@ -256,7 +236,7 @@ body dialog.bill-modal h2 {
   transition: background 0.2s;
 }
 .publisher-page .compose-upload b {
-  font-size: 14px;
+  font-size: var(--text-body);
 }
 .publisher-page .compose-cover {
   border-radius: var(--corner);
@@ -272,10 +252,10 @@ body dialog.bill-modal h2 {
   padding-block: 17px 3px;
 }
 .admin-page .admin-record h3 {
-  font-size: 15px;
+  font-size: var(--text-subheading);
 }
 .admin-page .admin-content h2 {
-  font-size: 20px;
+  font-size: var(--text-heading);
 }
 .admin-page .admin-metrics button {
   transition: background 0.2s;
@@ -284,14 +264,14 @@ body dialog.bill-modal h2 {
   color: #ffcf75;
 }
 .admin-page .admin-metrics button strong {
-  font-size: 28px;
+  font-size: var(--text-metric);
 }
 .admin-page .admin-metrics button:hover svg:last-child {
   transform: translate(2px, -2px);
 }
 @media (min-width: 761px) {
   .admin-page .admin-menu button {
-    font-size: 13px;
+    font-size: var(--text-label);
     min-height: 43px;
   }
   .admin-page .admin-panel {
@@ -301,7 +281,7 @@ body dialog.bill-modal h2 {
     padding: 22px 10px;
   }
   .admin-page .admin-metrics button span {
-    font-size: 14px;
+    font-size: var(--text-body);
   }
   .admin-page .admin-layout {
     grid-template-columns: 210px 1fr;
@@ -313,7 +293,7 @@ body dialog.bill-modal h2 {
     width: 66px;
   }
   .usage-ring strong {
-    font-size: 17px;
+    font-size: var(--text-title);
   }
   .posting-meter {
     gap: 10px;
@@ -332,7 +312,7 @@ body dialog.bill-modal h2 {
     padding-inline: 10px;
   }
   .admin-page .admin-metrics button span {
-    font-size: 12px;
+    font-size: var(--text-label);
   }
 }
 @media (max-width: 760px) {
@@ -343,25 +323,6 @@ body dialog.bill-modal h2 {
   }
   .publisher-page .bill-overview {
     gap: 12px;
-  }
-  .publisher-page .dash-stats {
-    gap: 8px;
-  }
-  .publisher-page .dash-stats .bill-card {
-    padding: 12px;
-    gap: 8px;
-  }
-  .publisher-page .dash-stats strong {
-    font-size: 21px;
-  }
-  .publisher-page .dash-stats .bill-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--corner);
-  }
-  .publisher-page .dash-stats svg {
-    width: 16px;
-    height: 16px;
   }
   .publisher-page .dash-post {
     padding: 14px;
@@ -375,10 +336,10 @@ body dialog.bill-modal h2 {
   }
   .publisher-page .bill-account button.plain {
     padding-inline: 3px;
-    font-size: 11px;
+    font-size: var(--text-caption);
   }
   .admin-page .admin-metrics button strong {
-    font-size: 22px;
+    font-size: var(--text-heading);
   }
   .admin-page .admin-menu {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -388,7 +349,7 @@ body dialog.bill-modal h2 {
     flex-direction: column;
     gap: 4px;
     position: relative;
-    font-size: 11px;
+    font-size: var(--text-caption);
     min-height: 54px;
   }
   .admin-page .admin-menu button svg.lucide {
@@ -398,7 +359,7 @@ body dialog.bill-modal h2 {
     position: absolute;
     top: 1px;
     right: 4px;
-    font-size: 9px;
+    font-size: var(--text-micro);
     padding: 0 4px;
   }
   .admin-page .admin-menu button span:empty {
@@ -411,36 +372,32 @@ body dialog.bill-modal h2 {
     align-items: start;
   }
   .posting-meter h3 {
-    font-size: 13px;
+    font-size: var(--text-body);
   }
   .posting-meter small {
-    font-size: 11px;
+    font-size: var(--text-caption);
   }
   .posting-title span {
-    font-size: 11px;
-  }
-  .publisher-page .dash-stats .bill-card {
-    padding: 11px 8px;
-    border-radius: var(--corner);
+    font-size: var(--text-caption);
   }
   .publisher-page .dash-meta {
-    font-size: 11px;
+    font-size: var(--text-caption);
   }
   .publisher-page .dash-actions button,
   .publisher-page .dash-actions .btn {
-    font-size: 11px;
+    font-size: var(--text-caption);
   }
   .publisher-page .bill-heading .actions button {
     min-height: 40px;
     padding: 7px 10px;
-    font-size: 12px;
+    font-size: var(--text-label);
   }
   .publisher-page .compose-section {
     gap: 14px;
     padding: 16px;
   }
   .admin-page .admin-menu button {
-    font-size: 10px;
+    font-size: var(--text-micro);
   }
 }
 @media (max-width: 370px) {
@@ -451,9 +408,6 @@ body dialog.bill-modal h2 {
     padding: 15px;
   }
   .posting-meter h3 {
-    font-size: 12px;
-  }
-  .publisher-page .dash-stats small {
-    font-size: 10px;
+    font-size: var(--text-label);
   }
 }

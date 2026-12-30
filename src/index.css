@@ -28,7 +28,21 @@
   --c6: #bd506e;
   --c7: #38825b;
   --font-ui: Poppins, sans-serif;
-  font: 400 14px/1.65 var(--font-ui);
+  --text-micro: 10px;
+  --text-caption: 11px;
+  --text-label: 12px;
+  --text-body: 13px;
+  --text-subheading: 14px;
+  --text-touch-input: 16px;
+  --text-title: 16px;
+  --text-heading: 18px;
+  --text-metric: 20px;
+  --text-large: 24px;
+  --text-section: clamp(17px, 1.5vw, 21px);
+  --text-page: clamp(21px, 2vw, 28px);
+  --text-hero: clamp(34px, 4vw, 52px);
+  --text-hero-mobile: clamp(27px, 7.8vw, 44px);
+  font: 400 var(--text-body)/1.65 var(--font-ui);
   color: var(--ink);
   background: var(--bg);
   accent-color: var(--accent);
@@ -61,13 +75,13 @@ strong {
 }
 h1,
 strong {
-  font-size: 23px;
+  font-size: var(--text-metric);
 }
 h2 {
-  font-size: 18px;
+  font-size: var(--text-title);
 }
 h3 {
-  font-size: 15px;
+  font-size: var(--text-subheading);
 }
 p,
 small,
@@ -78,7 +92,7 @@ s,
 }
 small,
 .footer {
-  font-size: 12px;
+  font-size: var(--text-label);
   display: block;
 }
 svg.lucide {
@@ -99,10 +113,10 @@ a:hover {
 button,
 input,
 textarea,
-select,
+.dropdown-trigger,
 .btn {
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-label);
   min-height: 42px;
   padding: 9px 13px;
   color: inherit;
@@ -113,12 +127,12 @@ select,
 label {
   display: grid;
   gap: 5px;
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 500;
 }
 input,
 textarea,
-select {
+.dropdown-trigger {
   width: 100%;
   font-weight: 400;
 }
@@ -192,7 +206,7 @@ button:disabled {
   outline-offset: 2px;
 }
 /* Keep field focus inside the existing border, including grouped searches. */
-:is(input, textarea, select):not(
+:is(input, textarea, .dropdown-trigger):not(
     [type="checkbox"],
     [type="radio"],
     [type="file"]
@@ -237,7 +251,7 @@ nav .active {
 }
 nav {
   gap: 7px;
-  font-size: 13px;
+  font-size: var(--text-label);
 }
 nav a,
 a.line,
@@ -262,7 +276,7 @@ a.line:hover,
 :where(main, footer, dialog, header) {
   overflow-wrap: anywhere;
 }
-:where(input, textarea, select, form, button, img, video, iframe, fieldset) {
+:where(input, textarea, .dropdown-trigger, form, button, img, video, iframe, fieldset) {
   max-width: 100%;
 }
 button.plain:has(> svg:only-child):is(.theme, .burger) {
@@ -332,11 +346,11 @@ nav a,
   width: 100%;
   padding: 31px;
   box-shadow: 0 8px 32px #102b4207;
-  font-size: 13px;
+  font-size: var(--text-body);
   gap: 16px;
 }
 .auth h1 {
-  font-size: 21px;
+  font-size: var(--text-heading);
   margin-bottom: 4px;
 }
 .auth .row {
@@ -352,7 +366,7 @@ nav a,
   align-items: center;
   color: var(--muted);
   gap: 10px;
-  font-size: 12px;
+  font-size: var(--text-label);
 }
 .divider:before,
 .divider:after {
@@ -387,7 +401,7 @@ nav a,
 }
 .otp legend {
   padding: 0;
-  font-size: 13px;
+  font-size: var(--text-label);
   font-weight: 500;
 }
 .codeBoxes {
@@ -399,7 +413,7 @@ nav a,
 }
 .codeBoxes input {
   padding: 4px 0;
-  font-size: 20px;
+  font-size: var(--text-heading);
   font-weight: 500;
   text-align: center;
   min-height: 48px;
@@ -425,7 +439,7 @@ nav a,
 }
 .eyebrow {
   color: var(--accent);
-  font-size: 12px;
+  font-size: var(--text-label);
   letter-spacing: 0.09em;
   font-weight: 500;
 }
@@ -447,7 +461,7 @@ nav a,
 }
 .marker {
   color: white;
-  font-size: 12px;
+  font-size: var(--text-label);
   padding: 7px 10px;
   background: var(--c0);
   position: absolute;
@@ -473,7 +487,7 @@ nav a,
   display: grid;
   justify-items: center;
   gap: 12px;
-  font-size: 13px;
+  font-size: var(--text-label);
   color: var(--ink);
   padding: 19px 3px;
   transition: transform 0.18s;
@@ -516,7 +530,7 @@ h2 + .grid {
   flex: 1;
   max-width: 580px;
 }
-.toolbar select {
+.toolbar .dropdown-trigger {
   width: auto;
 }
 .maplayout {
@@ -535,7 +549,7 @@ aside {
 }
 .maplayout aside h3,
 .listing-copy h3 {
-  font-size: 13px;
+  font-size: var(--text-body);
 }
 .listing-card {
   position: relative;
@@ -570,7 +584,7 @@ aside {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 500 12px/1.4 var(--font-ui);
+  font: 500 var(--text-label)/1.4 var(--font-ui);
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--border);
@@ -615,7 +629,7 @@ aside {
 }
 .listing-category {
   justify-self: start;
-  font-size: 10px;
+  font-size: var(--text-micro);
   padding: 1px 5px;
   border-radius: var(--corner);
   background: var(--tint);
@@ -626,7 +640,7 @@ aside {
   align-items: center;
   gap: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--text-caption);
 }
 .listing-area svg.lucide {
   width: 12px;
@@ -725,7 +739,7 @@ aside {
   white-space: nowrap;
   cursor: pointer;
   margin-bottom: 5px;
-  font: 500 12px var(--font-ui);
+  font: 500 var(--text-label) var(--font-ui);
   min-width: 32px;
   min-height: 32px;
   padding: 5px 7px;
@@ -813,7 +827,7 @@ details summary {
     gap: 6px;
   }
   .categories a {
-    font-size: 11px;
+    font-size: var(--text-caption);
     padding: 14px 1px;
   }
   .toolbar {
@@ -824,7 +838,7 @@ details summary {
     flex-basis: 100%;
     max-width: none;
   }
-  .toolbar select {
+  .toolbar .dropdown-trigger {
     flex: 1;
   }
   .explorer {
@@ -856,12 +870,11 @@ details summary {
     gap: 4px;
   }
   input,
-  select,
   textarea {
-    font-size: 16px;
+    font-size: var(--text-touch-input);
   }
   .search input::placeholder {
-    font-size: 12px;
+    font-size: var(--text-label);
   }
   .split:has(input[type="date"]) {
     grid-template-columns: 1fr;
@@ -886,10 +899,10 @@ details summary {
   }
 
   .split button {
-    font-size: 12px;
+    font-size: var(--text-label);
   }
   .auth .row {
-    font-size: 12px;
+    font-size: var(--text-label);
   }
   .auth form {
     padding: 15px;
@@ -930,7 +943,7 @@ details summary {
   .toolbar .search {
     min-width: min(100%, 300px);
   }
-  .toolbar select {
+  .toolbar .dropdown-trigger {
     max-width: 100%;
   }
 }

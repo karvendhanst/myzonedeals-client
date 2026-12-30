@@ -1,4 +1,5 @@
-﻿import { createElement, useState } from "react";
+import Dropdown from "../Dropdown";
+import { createElement, useState } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -686,7 +687,7 @@ export default function Admin({
                       />
                     </label>
                     {section !== "Review" && (
-                      <select
+                      <Dropdown
                         aria-label="Filter records"
                         value={filter}
                         onChange={(e) => {
@@ -709,7 +710,7 @@ export default function Admin({
                             </option>
                           ),
                         )}
-                      </select>
+                      </Dropdown>
                     )}
                     <small>
                       {matches.length} of {rows.length}

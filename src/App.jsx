@@ -29,7 +29,6 @@ import {
 import { api, cache, dashboard, useData, locate } from "./api/client";
 import { Footer, HomeSections, PublicPage } from "./pages/PublicPages";
 import "./styles/public.css";
-import ListingSummary from "./pages/ListingSummary";
 import Neighbourhood from "./pages/Neighbourhood";
 import DealerPortal from "./pages/DealerPortal";
 import Workspace from "./pages/Workspace";
@@ -42,27 +41,6 @@ const auth = [
   "forgot-password",
   "reset-password",
 ];
-function FreshListings() {
-  const { data } = useData("/listings/map", { staleTime: 60000 });
-  if (!data?.items?.length) return null;
-  return (
-    <section className="fresh">
-      <div className="row">
-        <h2>Latest listings</h2>
-        <Link className="line" to="/explore">
-          Open map <MapIcon />
-        </Link>
-      </div>
-      <div className="fresh-list">
-        {data.items.slice(0, 6).map((item) => (
-          <Link key={item._id} className="result" to={"/listing/" + item._id}>
-            <ListingSummary item={item} />
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-}
 function Home({ user }) {
   const nav = useNavigate(),
     [locating, setLocating] = useState(false),
@@ -152,7 +130,6 @@ function Home({ user }) {
           })}
         </div>
       </section>
-      <FreshListings />
       <HomeSections user={user} />
     </main>
   );
@@ -266,9 +243,7 @@ export default function App() {
                 ) : (
                   <>
                     <Plus />
-                    <span>
-                      Post<span className="post-extra"> for free</span>
-                    </span>
+                    <span>Post</span>
                   </>
                 )}
               </Link>

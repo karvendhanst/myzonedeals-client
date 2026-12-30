@@ -1,3 +1,5 @@
+import Analytics from "./Analytics";
+import Dropdown from "../Dropdown";
 import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -135,33 +137,6 @@ function DashboardPosts({ data, business, theme, send, mutation }) {
   }
   return (
     <>
-      <div className="dash-stats">
-        {[
-          [
-            <FileText />,
-            "Live " + noun,
-            posts.filter((p) => postStatus(p) === "live").length,
-          ],
-          [
-            <Eye />,
-            "Total views",
-            posts.reduce((n, p) => n + (p.views || 0), 0),
-          ],
-          [
-            <MousePointerClick />,
-            "Contact clicks",
-            posts.reduce((n, p) => n + (p.contacts || 0), 0),
-          ],
-        ].map(([icon, label, value]) => (
-          <div className="bill-card" key={label}>
-            <span className="bill-icon">{icon}</span>
-            <div>
-              <small>{label}</small>
-              <strong>{value.toLocaleString("en-IN")}</strong>
-            </div>
-          </div>
-        ))}
-      </div>
       {business && (
         <section className="dash-shops">
           <h2>My shops</h2>
@@ -207,7 +182,7 @@ function DashboardPosts({ data, business, theme, send, mutation }) {
                   onChange={(e) => search(e.target.value)}
                 />
               </label>
-              <select
+              <Dropdown
                 aria-label="Filter by status"
                 value={status}
                 onChange={(e) => filter(e.target.value)}
@@ -218,7 +193,7 @@ function DashboardPosts({ data, business, theme, send, mutation }) {
                     {s[0].toUpperCase() + s.slice(1)}
                   </option>
                 ))}
-              </select>
+              </Dropdown>
             </div>
           )}
         </div>
@@ -276,14 +251,20 @@ function DashboardPosts({ data, business, theme, send, mutation }) {
                   {p.reason && <small>{p.reason}</small>}
                 </div>
                 <div className="dash-activity">
-                  <span>
-                    <Eye />
-                    {p.views || 0} views
-                  </span>
-                  <span>
-                    <MousePointerClick />
-                    {p.contacts || 0} contact clicks
-                  </span>
+                  {p.shopId ? (
+                    <small>Engagement untracked</small>
+                  ) : (
+                    <>
+                      <span>
+                        <Eye />
+                        {p.views || 0} views
+                      </span>
+                      <span>
+                        <MousePointerClick />
+                        {p.contacts || 0} contact clicks
+                      </span>
+                    </>
+                  )}
                 </div>
                 <div className="dash-actions">
                   {state === "live" && (
@@ -451,6 +432,7 @@ export default function Dashboard({
             send={send}
             mutation={mutation}
           />
+          <Analytics data={data} business={business} postStatus={postStatus} />
         </>
       ) : (
         <>

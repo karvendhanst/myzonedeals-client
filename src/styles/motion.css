@@ -34,7 +34,6 @@
   .photo-stage img,
   .photo-viewer img,
   .listing-card,
-  .fresh-list .result,
   .admin-panel,
   .bill-overview {
     animation: reveal-content 0.24s ease-out;
@@ -60,7 +59,6 @@
     transition: transform 0.25s;
   }
   .admin-menu button:hover svg,
-  .dash-stats .bill-card:hover svg,
   .step:hover svg {
     transform: scale(1.12);
   }

@@ -1,3 +1,4 @@
+import Dropdown from "../Dropdown";
 import Brand from "../Brand";
 import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
@@ -399,7 +400,7 @@ function Contact() {
           </label>
           <label>
             What can we help with?
-            <select
+            <Dropdown
               name="subject"
               defaultValue={
                 location.search.includes("topic=billing")
@@ -418,7 +419,7 @@ function Contact() {
               ].map((s) => (
                 <option key={s}>{s}</option>
               ))}
-            </select>
+            </Dropdown>
           </label>
           <label>
             Message

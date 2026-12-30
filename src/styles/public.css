@@ -14,7 +14,7 @@
     button,
     input,
     textarea,
-    select,
+    .dropdown-trigger,
     [role="alert"],
     [role="status"],
     .mapNotice,
@@ -54,7 +54,7 @@
 .faq p,
 .footLinks p,
 .reading p {
-  font-size: 13px;
+  font-size: var(--text-body);
   line-height: 1.85;
 }
 .storyGrid .stack,
@@ -63,7 +63,7 @@
 }
 .storyGrid h3,
 .audience h3 {
-  font-size: 16px;
+  font-size: var(--text-subheading);
   color: var(--ink);
 }
 .step svg,
@@ -71,7 +71,7 @@
   color: var(--accent);
 }
 .step small {
-  font-size: 18px;
+  font-size: var(--text-title);
   font-weight: 500;
   opacity: 0.75;
 }
@@ -135,7 +135,7 @@
   z-index: -1;
 }
 .art span {
-  font-size: 12px;
+  font-size: var(--text-label);
   font-weight: 500;
   background: #0c1f32ab;
   padding: 3px 8px;
@@ -179,10 +179,10 @@ footer {
 .footLinks a:not(.brand) {
   font-weight: 400;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-label);
 }
 .footLinks h3 {
-  font-size: 14px;
+  font-size: var(--text-body);
   margin-top: 6px;
 }
 .reading {
@@ -190,7 +190,7 @@ footer {
 }
 .reading > .line {
   text-transform: capitalize;
-  font-size: 13px;
+  font-size: var(--text-label);
 }
 .reading > article {
   max-width: 840px;
@@ -200,11 +200,11 @@ footer {
   gap: 25px;
 }
 .reading h2 {
-  font-size: 16px;
+  font-size: var(--text-subheading);
   margin-bottom: 6px;
 }
 .reading article p {
-  font-size: 14px;
+  font-size: var(--text-body);
 }
 .ticketText {
   white-space: pre-wrap;
@@ -242,7 +242,7 @@ footer {
   border: 1px solid var(--border);
   padding: 10px 16px;
   box-shadow: 0 4px 20px #081e3433;
-  font-size: 13px;
+  font-size: var(--text-body);
   width: max-content;
   max-width: 90%;
 }
@@ -303,7 +303,7 @@ aside .result {
     grid-column: 1/-1;
   }
   .mapNotice {
-    font-size: 12px;
+    font-size: var(--text-label);
     padding: 10px;
     bottom: 48px;
   }

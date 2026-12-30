@@ -1,3 +1,4 @@
+import Dropdown from "../Dropdown";
 import { categoryColor } from "../categories";
 import Detail from "./ListingDetail";
 import "../styles/discovery.css";
@@ -375,7 +376,7 @@ export default function Explore({ theme }) {
           />
           <button className="primary">Search</button>
         </div>
-        <select
+        <Dropdown
           aria-label="Category"
           value={category}
           onChange={(e) => update({ category: e.target.value })}
@@ -385,7 +386,7 @@ export default function Explore({ theme }) {
           {catalog?.categories.map((c) => (
             <option key={c.name}>{c.name}</option>
           ))}
-        </select>
+        </Dropdown>
         <button
           type="button"
           onClick={() =>

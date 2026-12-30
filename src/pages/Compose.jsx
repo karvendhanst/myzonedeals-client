@@ -1,3 +1,4 @@
+import Dropdown from "../Dropdown";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
@@ -44,18 +45,18 @@ function ShopAddress({ values }) {
     <>
       <label>
         Country
-        <select name="country" required defaultValue="">
+        <Dropdown name="country" required defaultValue="">
           <option value="">
             {countries.isPending ? "Loading countries..." : "Select country"}
           </option>
           {countries.data?.map((c) => (
             <option key={c.code}>{c.name}</option>
           ))}
-        </select>
+        </Dropdown>
       </label>
       <label>
         State or region
-        <select
+        <Dropdown
           name="state"
           required
           disabled={!country || states.isFetching}
@@ -71,11 +72,11 @@ function ShopAddress({ values }) {
           {country && states.data?.length === 0 && (
             <option value={country.name}>No listed subdivision</option>
           )}
-        </select>
+        </Dropdown>
       </label>
       <label>
         City
-        <select
+        <Dropdown
           name="city"
           required
           disabled={!values.state || cities.isFetching}
@@ -89,7 +90,7 @@ function ShopAddress({ values }) {
             <option key={city}>{city}</option>
           ))}
           {values.state && <option value="__other">Other city or town</option>}
-        </select>
+        </Dropdown>
       </label>
       {manual && (
         <label>
@@ -131,7 +132,7 @@ function ShopFields({ values }) {
       <ShopAddress values={values} />
       <label>
         Business category
-        <select name="category">
+        <Dropdown name="category">
           {[
             "Grocery",
             "Restaurant",
@@ -148,7 +149,7 @@ function ShopFields({ values }) {
           ].map((k) => (
             <option key={k}>{k}</option>
           ))}
-        </select>
+        </Dropdown>
       </label>
     </>
   );
@@ -159,17 +160,17 @@ function OfferFields({ shops }) {
       {" "}
       <label>
         Shop
-        <select name="shop">
+        <Dropdown name="shop">
           {shops.map((s) => (
             <option key={s._id} value={s._id}>
               {s.name}
             </option>
           ))}
-        </select>
+        </Dropdown>
       </label>
       <label>
         Offer type
-        <select name="kind">
+        <Dropdown name="kind">
           {[
             "Discount",
             "Buy one get one",
@@ -184,7 +185,7 @@ function OfferFields({ shops }) {
           ].map((k) => (
             <option key={k}>{k}</option>
           ))}
-        </select>
+        </Dropdown>
       </label>
     </>
   );
@@ -415,12 +416,12 @@ export default function Compose({
                   <>
                     <label>
                       Category
-                      <select required name="category" defaultValue="">
+                      <Dropdown required name="category" defaultValue="">
                         <option value="">Select a category</option>
                         {catalog?.categories.map((c) => (
                           <option key={c._id}>{c.name}</option>
                         ))}
-                      </select>
+                      </Dropdown>
                     </label>
                     <label>
                       Area and city
