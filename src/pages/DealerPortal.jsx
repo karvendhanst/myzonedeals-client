@@ -1,7 +1,7 @@
 import icon from "../assets/myzonedeals-icon.svg";
 import CodeFields from "./CodeFields";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { GoogleLogin, useGoogleOAuth } from "@react-oauth/google";
 import { Eye, EyeOff, Store, UserRound, ArrowRight } from "lucide-react";
 import { api, cache, dashboard } from "../api/client";
@@ -30,6 +30,7 @@ const modes = {
 };
 export default function DealerPortal({ mode }) {
   const nav = useNavigate();
+  const recentCode = useLocation().state?.recentCode;
   const { scriptLoadedSuccessfully } = useGoogleOAuth();
   const [role, setRole] = useState(
       new URLSearchParams(location.search).get("role") === "shop_owner"
@@ -78,11 +79,15 @@ export default function DealerPortal({ mode }) {
         setWait(45);
         return;
       }
+      if (!result.verify && !(result.email && (signup || forgot)))
+        throw new Error("Unable to confirm sign-in. Please try again.");
       sessionStorage.setItem(
         "verification-email",
         result.verify || result.email,
       );
-      nav(forgot ? "/reset-password" : "/verify-email");
+      nav(forgot ? "/reset-password" : "/verify-email", {
+        state: { recentCode: result.recentCode },
+      });
     } catch (e) {
       setError(e.message);
       if (e.message.includes("authenticator")) setTwo(true);
@@ -122,6 +127,12 @@ export default function DealerPortal({ mode }) {
             </p>
           </div>
         </div>
+        {verify && recentCode && !codeVersion && (
+          <small role="status">
+            A code was requested recently. Use the most recent email or request
+            another code when the timer ends.
+          </small>
+        )}
         {login && location.search.includes("reset=1") && (
           <small>Password updated. Sign in to continue.</small>
         )}
@@ -241,8 +252,7 @@ export default function DealerPortal({ mode }) {
         )}
         {signup && (
           <small>
-            No card needed. Your free trial starts when your first post goes
-            live.
+            Publishing is free. Your posting allowance resets every month.
           </small>
         )}
         {error && (

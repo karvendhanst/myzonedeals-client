@@ -2,10 +2,9 @@ import Dashboard from "./Dashboard";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import Billing from "./Billing";
 import Admin from "./Admin";
 import { api, cache, useData } from "../api/client";
-export default function Workspace({ user, billing, theme }) {
+export default function Workspace({ user, theme }) {
   const admin = user.role === "superadmin",
     business = user.role === "shop_owner";
   const { data, error, refetch, isFetching } = useData(
@@ -33,32 +32,21 @@ export default function Workspace({ user, billing, theme }) {
             <h2>
               {admin
                 ? "Unable to load the admin panel"
-                : "Unable to load your plan"}
+                : "Unable to load posting activity"}
             </h2>
             <p role="alert">{error?.message || "Please try again shortly."}</p>
             <div className="line">
               <button onClick={() => refetch()}>Retry</button>
-              <Link to="/contact?topic=billing">Contact support</Link>
+              <Link to="/contact">Contact support</Link>
             </div>
           </section>
         )}
       </main>
     );
-  if (!admin && !billing)
+  if (!admin)
     return (
       <Dashboard
         {...{ user, data, theme, send, mutation, business, tab, set }}
-      />
-    );
-  const a = data.access;
-  if (billing && !admin)
-    return (
-      <Billing
-        user={user}
-        access={a}
-        invoices={data.invoices}
-        send={send}
-        mutation={mutation}
       />
     );
   return (

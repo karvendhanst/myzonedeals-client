@@ -204,7 +204,7 @@ function PhotoInput({ limit, photos, setPhotos, shop }) {
     if (shop && photos.length)
       return warn("Remove the current photo before choosing another.");
     if (batch.length + photos.length > limit)
-      return warn("Your plan allows up to " + limit + " photos.");
+      return warn("You can add up to " + limit + " photos.");
     if (
       batch.some(
         (f) =>
@@ -358,27 +358,15 @@ export default function Compose({
       payload.delete("town");
       if (photos.length) payload.append("shopImage", photos[0].file);
     } else {
-      const now = Date.now(),
-        day = 86400000;
-      const start = values.start
-        ? Date.parse(values.start + "T00:00:00+05:30")
-        : now;
-      const end = values.end
-        ? Date.parse(values.end + "T23:59:59.999+05:30")
-        : start + 30 * day;
       if (
-        start > now + 30 * day ||
-        end <= start ||
-        end <= now ||
-        end - start > 30 * day
+        !values.start ||
+        !values.end ||
+        values.end < values.start ||
+        Date.parse(values.end + "T23:59:59.999+05:30") <= Date.now()
       ) {
-        setDateError(
-          "Choose up to 30 days, ending today or later. Start within the next 30 days.",
-        );
+        setDateError("Choose both dates in order, ending today or later.");
         return;
       }
-      if (values.start) payload.set("start", new Date(start).toISOString());
-      if (values.end) payload.set("end", new Date(end).toISOString());
       for (const photo of photos) payload.append("images", photo.file);
     }
     send(shop ? "/shops" : "/publisher/listings", payload);
@@ -533,14 +521,14 @@ export default function Compose({
             <div className="compose-pair">
               <Fields
                 names={[
-                  ["start", "Start", "date", true],
-                  ["end", "End", "date", true],
+                  ["start", "Start", "date"],
+                  ["end", "End", "date"],
                 ]}
               />
             </div>
             <small>
-              Optional. Up to 30 days. The end date includes the full day in
-              India.
+              Both dates are required. Your post runs through the end of the
+              selected day (IST).
             </small>
           </section>
         )}

@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Compose from "./Compose";
 import { date, listingPrice } from "../api/client";
-import { AccountOverview, Modal } from "./Billing";
+import { AccountOverview, Invoices, Modal } from "./Billing";
 import "../styles/dashboard.css";
 const LocationFields = lazy(() =>
   import("./Explore").then((m) => ({ default: m.LocationFields })),
@@ -43,6 +43,9 @@ function EditLocation({ post, theme }) {
     </>
   );
 }
+function inputDate(value) {
+  return new Date(Date.parse(value) + 330 * 60000).toISOString().slice(0, 10);
+}
 function EditPost({ p, send, theme, busy, close }) {
   return (
     <form
@@ -68,6 +71,26 @@ function EditPost({ p, send, theme, busy, close }) {
         Price
         <input name="price" type="number" defaultValue={p.price} />
       </label>
+      <div className="compose-pair">
+        <label>
+          Start (IST)
+          <input
+            required
+            type="date"
+            name="start"
+            defaultValue={inputDate(p.start)}
+          />
+        </label>
+        <label>
+          End (IST)
+          <input
+            required
+            type="date"
+            name="end"
+            defaultValue={inputDate(p.end)}
+          />
+        </label>
+      </div>
       {!p.shop && <EditLocation key={p.updatedAt} post={p} theme={theme} />}
       <div className="line">
         <button className="primary" disabled={busy}>
@@ -373,12 +396,14 @@ export default function Dashboard({
         <div className="line actions">
           {overview ? (
             <>
-              {business && (
-                <button onClick={() => navigateTo("Register shop")}>
-                  <Store />
-                  Register shop
-                </button>
-              )}
+              {business &&
+                data.shops.filter((s) => s.status !== "rejected").length <
+                  data.access.plan.shops && (
+                  <button onClick={() => navigateTo("Register shop")}>
+                    <Store />
+                    Register shop
+                  </button>
+                )}
               <button
                 className="primary"
                 onClick={() =>
@@ -402,9 +427,15 @@ export default function Dashboard({
           <AccountOverview
             user={user}
             access={data.access}
+            active={
+              [...data.posts, ...data.legacy].filter(
+                (p) => postStatus(p) === "live",
+              ).length
+            }
             send={send}
             mutation={mutation}
           />
+          {data.invoices?.length > 0 && <Invoices items={data.invoices} />}
           <DashboardPosts
             data={data}
             theme={theme}

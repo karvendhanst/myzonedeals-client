@@ -1,35 +1,15 @@
-import icon from "../assets/myzonedeals-icon.svg";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { useMutation } from "@tanstack/react-query";
 import {
-  ArrowRight,
-  ArrowUpRight,
   CalendarDays,
-  Check,
-  CreditCard,
   Download,
   FileText,
-  Images,
-  Layers,
-  LayoutDashboard,
   LogOut,
   Pencil,
   ReceiptText,
   Search,
-  Store,
   X,
-  Zap,
 } from "lucide-react";
-import {
-  api,
-  base,
-  cache,
-  dashboard,
-  date,
-  rupees,
-  useData,
-} from "../api/client";
+import { api, base, date, rupees } from "../api/client";
 import "../styles/billing.css";
 
 export function ProfileForm({ user, send, busy }) {
@@ -64,46 +44,6 @@ export function ProfileForm({ user, send, busy }) {
     </form>
   );
 }
-async function checkout(plan, user, notify) {
-  const config = await api("/billing/checkout", {
-    plan: plan._id,
-    price: plan.price,
-  });
-  if (!window.Razorpay)
-    await new Promise((ok, no) => {
-      const script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.onload = ok;
-      script.onerror = () => no(Error("Checkout failed to load."));
-      document.head.append(script);
-    });
-  return new Promise((resolve, reject) => {
-    const payment = new window.Razorpay({
-      modal: { ondismiss: () => resolve() },
-      ...config,
-      name: "MyZoneDeals",
-      image: new URL(icon, location.href).href,
-      description: plan.name + " monthly",
-      prefill: { email: user.email, name: user.name },
-      theme: { color: "#087f73" },
-      handler: async (payload) => {
-        try {
-          const result = await api("/billing/confirm", payload);
-          notify(
-            result.paid
-              ? "Payment received."
-              : "Payment confirmation pending. Refresh Billing shortly.",
-          );
-          await cache.invalidateQueries();
-          resolve();
-        } catch (e) {
-          reject(e);
-        }
-      },
-    });
-    payment.open();
-  });
-}
 export function Modal({ title, close, children }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -132,194 +72,6 @@ export function Modal({ title, close, children }) {
   );
 }
 const roles = { individual: "Individual", shop_owner: "Business owner" };
-function Benefits({ plan }) {
-  return (
-    <ul className="plan-benefits">
-      <li>
-        <FileText />
-        {plan.posts} posts per month
-      </li>
-      <li>
-        <Images />
-        {plan.images} images per post
-      </li>
-      {plan.shops > 0 && (
-        <li>
-          <Store />
-          {plan.shops} shop {plan.shops === 1 ? "slot" : "slots"}
-        </li>
-      )}
-    </ul>
-  );
-}
-function Policies() {
-  return (
-    <small className="plan-policies">
-      Subscriptions renew monthly until cancelled. Review the{" "}
-      <Link to="/terms">terms and conditions</Link> and{" "}
-      <Link to="/refund-policy">cancellation and refund policy</Link> before
-      subscribing.
-    </small>
-  );
-}
-export function Pricing({ user, access }) {
-  const { data, error, refetch, isPending } = useData("/marketplace/catalog");
-  const [role, setRole] = useState(
-    access ? user.role : roles[user?.role] ? user.role : "individual",
-  );
-  const [selected, choose] = useState(null);
-  const [message, notify] = useState("");
-  const pay = useMutation({
-    mutationFn: (plan) => checkout(plan, user, notify),
-  });
-  const feedback = useRef(null);
-  useEffect(() => {
-    feedback.current?.scrollIntoView({ block: "nearest" });
-  }, [message, pay.error]);
-  const plans = data?.plans.filter((p) => p.role === role) || [];
-  const trial = plans.find((p) => !p.price);
-  const paid = plans.filter((p) => p.price);
-  const locked = !!access?.subscription && !access.expired;
-  const Heading = access ? "h2" : "h1";
-  return (
-    <section className="plan-picker">
-      <div className="row">
-        <Heading>Monthly plans</Heading>
-        {!access && (
-          <div className="plan-switch" role="group" aria-label="Account type">
-            {Object.entries(roles).map(([key, label]) => (
-              <button
-                key={key}
-                aria-pressed={role === key}
-                onClick={() => setRole(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      {!access && (
-        <p>
-          Browse for free.
-          {trial && (
-            <>
-              {" "}
-              Publish {trial.posts} posts free for {trial.days} days, starting
-              with your first publication. No card required.
-            </>
-          )}
-        </p>
-      )}
-      {locked && (
-        <p>Other plans become available when your current subscription ends.</p>
-      )}
-      {isPending ? (
-        <div role="status">Loading plans…</div>
-      ) : error || !paid.length ? (
-        <div role="alert">
-          Plans are unavailable.{" "}
-          <button onClick={() => refetch()}>Retry</button>
-        </div>
-      ) : (
-        <div className="plan-grid">
-          {paid.map((plan, index) => {
-            const current =
-              locked &&
-              (access.plan._id
-                ? access.plan._id === plan._id
-                : access.plan.name === plan.name);
-            const Icon = [Layers, Zap, Store][index] || Layers;
-            return (
-              <article
-                className="bill-card plan-choice"
-                key={plan._id}
-                data-current={current}
-              >
-                <h3 className="line">
-                  <span className="bill-icon">
-                    <Icon />
-                  </span>
-                  {plan.name}
-                  {current && <Check />}
-                </h3>
-                <div className="plan-rate">
-                  <strong>{rupees(plan.price)}</strong> / month
-                </div>
-                <Benefits plan={plan} />
-                {access ? (
-                  <button
-                    disabled={locked || pay.isPending}
-                    onClick={() => {
-                      notify("");
-                      pay.reset();
-                      choose(plan);
-                    }}
-                  >
-                    {current
-                      ? "Current plan"
-                      : locked
-                        ? "Unavailable"
-                        : pay.isPending && pay.variables?._id === plan._id
-                          ? "Checkout in progress"
-                          : "Choose " + plan.name}
-                    {!locked && !pay.isPending && <ArrowRight />}
-                  </button>
-                ) : (
-                  <Link
-                    className="btn"
-                    to={
-                      !user
-                        ? "/signup"
-                        : user.role === "superadmin"
-                          ? "/admin"
-                          : "/account/billing"
-                    }
-                  >
-                    {user ? "Manage plans" : "Start free"}
-                    <ArrowUpRight />
-                  </Link>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      )}
-      {pay.error && (
-        <div ref={feedback} role="alert">
-          {pay.error.message}{" "}
-          <Link to="/contact?topic=billing">Billing support</Link>
-        </div>
-      )}
-      {message && (
-        <div ref={feedback} role="status">
-          {message}
-        </div>
-      )}
-      <Policies />
-      {selected && (
-        <Modal title="Review subscription" close={() => choose(null)}>
-          <div className="row plan-review">
-            <h3>{selected.name}</h3>
-            <b>{rupees(selected.price)} / month</b>
-          </div>
-          <Benefits plan={selected} />
-          <Policies />
-          <button
-            className="primary"
-            disabled={locked || pay.isPending}
-            onClick={() => {
-              choose(null);
-              pay.mutate(selected);
-            }}
-          >
-            Continue to checkout <ArrowRight />
-          </button>
-        </Modal>
-      )}
-    </section>
-  );
-}
 export function Invoices({ items = [] }) {
   const [query, filter] = useState("");
   const [limit, setLimit] = useState(5);
@@ -398,23 +150,11 @@ export function Invoices({ items = [] }) {
     </section>
   );
 }
-export function AccountOverview({
-  access: a,
-  user,
-  send,
-  mutation,
-  billing = false,
-}) {
+export function AccountOverview({ access: a, user, send, mutation, active }) {
   const [dialog, open] = useState(null);
   const [accountError, setError] = useState("");
-  const remaining = Math.max(0, a.plan.posts - a.used);
-  const status = a.expired
-    ? "Expired"
-    : a.cancelled
-      ? "Renewal off"
-      : a.end
-        ? "Active"
-        : "Not started";
+  const openSlots = Math.max(0, a.plan.posts - active);
+  const monthlyRemaining = Math.max(0, a.plan.posts - a.used);
   function show(name) {
     mutation.reset();
     setError("");
@@ -430,28 +170,19 @@ export function AccountOverview({
         <section className="bill-summary">
           <div className="bill-plan">
             <div className="line">
-              <CreditCard />
-              {a.expired ? "Previous plan" : "Current plan"}
+              <FileText /> Active posts
             </div>
             <h2>
-              {a.plan.name} <span>{status}</span>
+              {active} / {a.plan.posts} <span>Free</span>
             </h2>
             <div className="line">
-              <CalendarDays />
-              {!a.end
-                ? "Starts on first publication"
-                : (a.expired
-                    ? "Expired "
-                    : a.cancelled
-                      ? "Access until "
-                      : "Period ends ") + date(a.end)}
+              {openSlots} active {openSlots === 1 ? "slot" : "slots"} available
+              now
             </div>
-            {!billing && (
-              <Link className="line manage-plan" to="/account/billing">
-                Manage billing <ArrowUpRight />
-              </Link>
+            {active >= a.plan.posts && (
+              <small>Archive a post or schedule after one ends.</small>
             )}
-            {billing && a.subscription && !a.cancelled && !a.expired && (
+            {a.subscription && !a.cancelled && (
               <button
                 className="plain"
                 disabled={mutation.isPending}
@@ -463,23 +194,23 @@ export function AccountOverview({
           </div>
           <div className="bill-usage">
             <div className="row">
-              <b>Posts used</b>
+              <b>Monthly publications</b>
               <span>
                 {a.used} / {a.plan.posts}
               </span>
             </div>
             <progress
-              aria-label="Posts used"
+              aria-label="Publications used this month"
               max={Math.max(1, a.plan.posts)}
               value={a.used}
             />
             <div>
-              {a.expired
-                ? "Period ended"
-                : remaining +
-                  " " +
-                  (remaining === 1 ? "post" : "posts") +
-                  " remaining"}
+              {monthlyRemaining}{" "}
+              {monthlyRemaining === 1 ? "publication" : "publications"}{" "}
+              remaining
+            </div>
+            <div className="line">
+              <CalendarDays /> Resets {date(a.reset)} (IST)
             </div>
           </div>
         </section>
@@ -532,8 +263,8 @@ export function AccountOverview({
           ) : dialog === "cancel" ? (
             <>
               <p>
-                Your {a.plan.name} plan will not renew. You can keep using it{" "}
-                {a.end ? "until " + date(a.end) : "through the current period"}.
+                Stop automatic renewal of your previous subscription? Free
+                posting will remain available.
               </p>
               <button
                 className="primary"
@@ -564,25 +295,5 @@ export function AccountOverview({
         </Modal>
       )}
     </>
-  );
-}
-
-export default function Billing({ invoices, ...props }) {
-  const { user, access: a } = props;
-  return (
-    <main className="wrap billing-page">
-      <div className="row bill-heading">
-        <h1>Billing & plans</h1>
-        <Link className="line" to={dashboard(user)}>
-          <LayoutDashboard />
-          Dashboard
-        </Link>
-      </div>
-      <AccountOverview {...props} billing /> <Pricing user={user} access={a} />
-      <Invoices items={invoices} />
-      <Link className="bill-help" to="/contact?topic=billing">
-        Get billing support <ArrowUpRight />
-      </Link>
-    </main>
   );
 }

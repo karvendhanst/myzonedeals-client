@@ -12,7 +12,7 @@ import {
   Compass,
   PhoneCall,
 } from "lucide-react";
-import { api, dashboard, useData, rupees } from "../api/client";
+import { api, dashboard, useData } from "../api/client";
 
 const guides = [
   {
@@ -66,8 +66,8 @@ const guides = [
         "Compare views and contact clicks for offers with similar dates. A click shows interest. To measure purchases, ask the cashier to record how often customers redeem the offer.",
       ],
     ],
-    action: "See business plans",
-    to: "/pricing",
+    action: "Register your shop for free",
+    to: "/signup?role=shop_owner",
   },
   {
     slug: "local-event-guide",
@@ -114,8 +114,8 @@ const policies = {
         "Publishing allows MyZoneDeals to store, display and distribute your listing through the service. The title, images, contact number, description and location may become public. We may review, reject or remove content and suspend accounts for misuse. Use Contact to request a review.",
       ],
       [
-        "Trials and subscriptions",
-        "The trial starts on first publication. Drafts do not use your allowance. Each successful publication or republication counts once. Archiving does not restore quota. Check Pricing before purchase for the applicable plan, shop limits and monthly fee. Paid plans renew automatically through Razorpay until cancelled or the scheduled term ends.",
+        "Free posting limits",
+        "Publication is free. Your dashboard shows the monthly limit, which also sets the maximum number of posts active at once. Each successful publication or republication counts in the month it is approved, including scheduled posts. Drafts, rejections and edits cost no posts. Archiving frees active space without restoring monthly usage. Allowances reset on the first day of each month at midnight IST.",
       ],
       [
         "Local transactions",
@@ -123,7 +123,7 @@ const policies = {
       ],
       [
         "Changes and concerns",
-        "Review the terms displayed when subscribing. Contact support about account decisions, payments or suspected misuse. Nothing in these terms limits rights that cannot be excluded under applicable law.",
+        "Contact support about account decisions, payments or suspected misuse. Nothing in these terms limits rights that cannot be excluded under applicable law.",
       ],
     ],
   ],
@@ -132,11 +132,11 @@ const policies = {
     [
       [
         "What this policy covers",
-        "This policy covers MyZoneDeals publishing subscriptions. The free trial requires no card and does not start a paid subscription automatically. Purchases from shops, rental deposits and event tickets arranged directly with advertisers are handled by those providers.",
+        "This policy covers MyZoneDeals publishing subscriptions. New publishing accounts are free. This information applies to previous payments only. Purchases from shops, rental deposits and event tickets arranged directly with advertisers are handled by those providers.",
       ],
       [
         "Stop a renewal",
-        "Sign in and open Billing. Select Cancel renewal and confirm before the next charge. Check that the dashboard shows the cancellation and paid-through date. Access continues through the paid period. Cancelling future renewal does not automatically refund a previous charge.",
+        "Sign in and open your dashboard. Select Cancel renewal and confirm before the next charge. Free posting remains available after cancellation. Cancelling future renewal does not automatically refund a previous charge.",
       ],
       [
         "When to request a review",
@@ -169,7 +169,7 @@ const policies = {
       ],
       [
         "Service providers",
-        "Google supports map display and optional sign-in. Brevo delivers email, Cloudinary stores uploaded images, and Razorpay processes subscriptions. We store payment references, invoice details and plan history. Links to WhatsApp and directions open third-party services.",
+        "Google supports map display and optional sign-in. Brevo delivers email, Cloudinary stores uploaded images, and Razorpay handled previous subscriptions. We store payment references, invoice details and plan history. Links to WhatsApp and directions open third-party services.",
       ],
       [
         "Your choices",
@@ -193,8 +193,8 @@ const policies = {
         "Register a shop, confirm its entrance on the map and submit it for review. Once approved, publish time-limited offers and check views and contact activity in your dashboard.",
       ],
       [
-        "How we earn revenue",
-        "Individuals and businesses pay for publishing allowances after their trial. Visitors browse free. MyZoneDeals collects subscription payments and does not collect the price of goods from local buyers.",
+        "Free access",
+        "Browse without an account or register to publish for free. Buyers and sellers arrange transactions directly.",
       ],
     ],
   ],
@@ -229,16 +229,16 @@ const faq = [
     "Yes. Search a locality, choose a category or move the map. You only need an account to publish and manage your own posts.",
   ],
   [
-    "When does my trial begin?",
-    "Your trial starts when your first listing is published. You can create drafts and request shop approval before then. There is no automatic charge at the end of the trial.",
+    "Is publishing free?",
+    "Yes. Individuals and businesses can publish for free. Your dashboard shows your monthly allowance and active posts. The monthly count resets on the first day of each month at midnight IST.",
   ],
   [
     "What counts towards my limit?",
-    "Each publication counts once, including a republication. Editing a live post does not consume another slot. Archiving an item does not return the slot.",
+    "Each publication counts once, including a republication. Editing a live post does not consume another slot. Archiving frees active space but does not restore monthly usage. Drafts and rejected submissions do not count.",
   ],
   [
-    "How do I cancel a subscription?",
-    "Open Billing, choose Cancel renewal and confirm. Your dashboard shows the end of your paid period. You can also download previous invoices there.",
+    "How long can a post stay active?",
+    "Choose both dates. Your listing can run through the end of your chosen day in India, with no maximum duration. Scheduled posts must fit the active limit throughout their dates.",
   ],
   [
     "How do I report a listing?",
@@ -287,13 +287,10 @@ export function HomeSections({ user }) {
       <section>
         <div className="row">
           <h2>Publish in your neighbourhood</h2>
-          <Link to="/pricing">Compare all plans →</Link>
         </div>
         <div className="split">
           {["individual", "shop_owner"].map((role, i) => {
-            const plans = data?.plans.filter((p) => p.role === role) || [],
-              trial = plans.find((p) => !p.price),
-              first = plans.find((p) => p.price),
+            const limits = data?.plans.find((p) => p.role === role),
               Icon = i ? Store : UserRound;
             return (
               <article key={role} className="panel stack audience">
@@ -306,11 +303,12 @@ export function HomeSections({ user }) {
                     ? "Register your shop, mark the entrance and schedule offers. See how often people view your offers and contact you."
                     : "List a home for rent, sell an item or promote a workshop. Choose your location and manage all your posts in one place."}
                 </p>
-                {trial && first && (
+                {limits && (
                   <div>
-                    {trial.days} days free · {trial.posts} trial posts{" "}
+                    {limits.posts} free posts per month
                     <small>
-                      Paid plans from {rupees(first.price)} per month
+                      Up to {limits.posts} active at once, {limits.images}{" "}
+                      photos per post
                     </small>
                   </div>
                 )}
@@ -340,7 +338,7 @@ export function HomeSections({ user }) {
       <section className="faq">
         <div>
           <h2>Frequently asked questions</h2>
-          <p>Need help with a listing or payment?</p>
+          <p>Need help with a listing or shop?</p>
           <Link to="/contact">Contact support →</Link>
         </div>
         <div>
@@ -367,19 +365,16 @@ export function Footer({ theme }) {
           <div>
             <h3>Marketplace</h3>
             <Link to="/explore">Explore map</Link>
-            <Link to="/pricing">Pricing</Link>
             <Link to="/blog">Blog</Link>
           </div>
           <div>
             <h3>Company</h3>
             <Link to="/about">About us</Link>
             <Link to="/contact">Contact us</Link>
-            <Link to="/contact?topic=billing">Billing help</Link>
           </div>
           <div>
             <h3>Policies</h3>
             <Link to="/terms">Terms and conditions</Link>
-            <Link to="/refund-policy">Cancellation and refund policy</Link>
             <Link to="/privacy">Privacy policy</Link>
           </div>
         </div>
@@ -434,7 +429,9 @@ function Contact() {
               }
             >
               {[
-                "Billing and refunds",
+                ...(location.search.includes("topic=billing")
+                  ? ["Billing and refunds"]
+                  : []),
                 "Listing help",
                 "Account access",
                 "Privacy",
@@ -455,9 +452,7 @@ function Contact() {
             />
           </label>
           <small>
-            For billing questions include your payment reference, date and
-            amount. Never share your password, card details or verification
-            code.
+            Never share your password, card details or verification code.
           </small>
           {state.error && <div role="alert">{state.error}</div>}
           <button disabled={state.busy} className="primary">
@@ -533,9 +528,7 @@ export function PublicPage() {
                   : "Contact support")}
               <ArrowUpRight />
             </Link>
-            {page === "refund-policy" && (
-              <Link to="/account/billing">Manage billing</Link>
-            )}
+            {page === "refund-policy" && <Link to="/login">Sign in</Link>}
           </div>
         </article>
       )}

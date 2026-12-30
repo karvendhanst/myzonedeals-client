@@ -4,7 +4,6 @@ import {
   Check,
   CircleCheck,
   ClipboardCheck,
-  CreditCard,
   FileText,
   Headphones,
   History,
@@ -18,10 +17,9 @@ import {
   Store,
   Tags,
   Users,
-  Wallet,
 } from "lucide-react";
-import { date, rupees, useData } from "../api/client";
-import { Invoices, Modal, ProfileForm } from "./Billing";
+import { date, useData } from "../api/client";
+import { Modal, ProfileForm } from "./Billing";
 import "../styles/admin.css";
 
 const sections = [
@@ -29,9 +27,8 @@ const sections = [
   ["Users", Users],
   ["Shops", Store],
   ["Listings", FileText],
-  ["Plans", Layers],
+  ["Limits", Layers],
   ["Categories", Tags],
-  ["Finance", Wallet],
   ["Support", Headphones],
   ["Audit", History],
 ];
@@ -41,13 +38,10 @@ const roles = {
   superadmin: "Superadmin",
 };
 const fields = {
-  price: "Monthly price (INR)",
-  days: "Trial days",
-  posts: "Posts",
+  posts: "Monthly and active posts",
   images: "Images per post",
   shops: "Shop slots",
 };
-const paid = (u) => new Date(u.paidUntil) > new Date();
 function statusOf(type, item) {
   switch (type) {
     case "Users":
@@ -56,7 +50,7 @@ function statusOf(type, item) {
       return item.isVerified ? "Verified" : item.status || "Pending";
     case "Listings":
       return item.status || "Legacy offer";
-    case "Plans":
+    case "Limits":
       return roles[item.role];
     case "Support":
       return item.closed ? "Resolved" : "Open";
@@ -81,7 +75,6 @@ function entry(type, item) {
     item.action,
     item._id,
     roles[item.role],
-    item.plan?.name,
     status,
   ]
     .join(" ")
@@ -110,9 +103,7 @@ function Record({ record, open, run }) {
           <small>
             {[
               roles[p.role],
-              p.plan?.name,
-              (p.used || 0) + " posts used",
-              p.paidUntil && "Paid until " + date(p.paidUntil),
+              p.role !== "superadmin" && p.used + " posts this month",
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -329,7 +320,7 @@ function Record({ record, open, run }) {
         <small>{date(p.date)}</small>
       </article>
     );
-  if (type === "Plans")
+  if (type === "Limits")
     return (
       <article className="admin-record">
         <div>
@@ -338,8 +329,7 @@ function Record({ record, open, run }) {
           </h3>
           <small>
             {[
-              p.price ? rupees(p.price) + " / month" : p.days + " days free",
-              p.posts + " posts",
+              p.posts + " monthly and active posts",
               p.images + " images per post",
               p.shops && p.shops + " shop slots",
             ]
@@ -349,7 +339,7 @@ function Record({ record, open, run }) {
         </div>
         <button onClick={() => open({ title: "Edit " + p.name, plan: p })}>
           <Pencil />
-          Edit plan
+          Edit limits
         </button>
       </article>
     );
@@ -371,7 +361,6 @@ function AdminDialog({ dialog, close, user, run, busy, error }) {
             const values = Object.fromEntries(new FormData(e.currentTarget));
             if (plan)
               return run("/admin/plan/" + plan._id, {
-                days: plan.days,
                 ...values,
               });
             if (dialog.category)
@@ -384,26 +373,25 @@ function AdminDialog({ dialog, close, user, run, busy, error }) {
         >
           {plan ? (
             <>
-              <small>{roles[plan.role]} · Changes apply to new plans.</small>
+              <small>
+                {roles[plan.role]} · Changes apply to everyone in this group.
+              </small>
               <div className="split">
-                {[
-                  plan.price ? "price" : "days",
-                  "posts",
-                  "images",
-                  ...(plan.shops ? ["shops"] : []),
-                ].map((k) => (
-                  <label key={k}>
-                    {fields[k]}
-                    <input
-                      type="number"
-                      name={k}
-                      required
-                      min="1"
-                      max={k === "images" ? 10 : undefined}
-                      defaultValue={plan[k]}
-                    />
-                  </label>
-                ))}
+                {["posts", "images", ...(plan.shops ? ["shops"] : [])].map(
+                  (k) => (
+                    <label key={k}>
+                      {fields[k]}
+                      <input
+                        type="number"
+                        name={k}
+                        required
+                        min="1"
+                        max={k === "images" ? 10 : undefined}
+                        defaultValue={plan[k]}
+                      />
+                    </label>
+                  ),
+                )}
               </div>
             </>
           ) : dialog.category ? (
@@ -428,7 +416,7 @@ function AdminDialog({ dialog, close, user, run, busy, error }) {
               {busy
                 ? "Saving…"
                 : plan
-                  ? "Update for new plans"
+                  ? "Save limits"
                   : dialog.category
                     ? "Add category"
                     : "Confirm"}
@@ -455,20 +443,10 @@ export default function Admin({
   const [filter, select] = useState("");
   const [limit, show] = useState(10);
   const [dialog, openDialog] = useState(null);
-  const {
-    users,
-    shops,
-    posts,
-    legacy,
-    invoices,
-    categories,
-    tickets = [],
-    logs,
-  } = data;
+  const { users, shops, posts, legacy, categories, tickets = [], logs } = data;
   const catalog = useData("/marketplace/catalog", {
-    enabled: section === "Plans",
+    enabled: section === "Limits",
   });
-  const subscribers = users.filter(paid);
   const waiting = shops.filter((s) => !s.isVerified && s.status !== "rejected");
   const listings = [...posts, ...legacy];
   const flagged = listings.filter(
@@ -480,7 +458,7 @@ export default function Admin({
     Users: users,
     Shops: shops,
     Listings: listings,
-    Plans: catalog.data?.plans || [],
+    Limits: catalog.data?.plans || [],
     Categories: categories,
     Support: tickets,
     Audit: logs,
@@ -496,15 +474,13 @@ export default function Admin({
     section === "Review"
       ? ["Shops", "Listings"]
       : section === "Users"
-        ? ["Active", "Suspended", "Paid", "Renewing"]
+        ? ["Active", "Suspended"]
         : [...new Set(rows.map((row) => row.status))];
   const term = query.trim().toLowerCase();
-  const matches = rows.filter(({ type, status, text, item }) => {
+  const matches = rows.filter(({ type, status, text }) => {
     if (!text.includes(term)) return false;
     if (!filter) return true;
     if (section === "Review") return filter === type;
-    if (section === "Users" && ["Paid", "Renewing"].includes(filter))
-      return paid(item) && (filter === "Paid" || !item.cancelled);
     return status === filter;
   });
   const busy = mutation.isPending;
@@ -535,27 +511,9 @@ export default function Admin({
   }
   const metrics = [
     ["Accounts", users.length, Users, "Users"],
-    ["Paid plans", subscribers.length, CreditCard, "Users", "Paid"],
-    [
-      "Renewing monthly",
-      rupees(
-        subscribers.reduce(
-          (n, u) => n + (u.cancelled ? 0 : u.plan?.price || 0),
-          0,
-        ),
-      ),
-      RefreshCw,
-      "Users",
-      "Renewing",
-    ],
-    [
-      "Payments less refunds",
-      rupees(
-        invoices.reduce((n, i) => n + i.amount - (i.refunded || 0), 0) / 100,
-      ),
-      Wallet,
-      "Finance",
-    ],
+    ["Shops", shops.length, Store, "Shops"],
+    ["Listings", listings.length, FileText, "Listings"],
+    ["Awaiting review", queue, ClipboardCheck, "Review"],
   ];
   return (
     <main className="wrap admin-page">
@@ -569,7 +527,7 @@ export default function Admin({
             disabled={refreshing || busy}
             onClick={() => {
               refresh();
-              if (section === "Plans") catalog.refetch();
+              if (section === "Limits") catalog.refetch();
             }}
           >
             <RefreshCw />
@@ -597,10 +555,7 @@ export default function Admin({
           </button>
         </div>
       </div>
-      <section
-        className="admin-metrics"
-        aria-label="Account and billing overview"
-      >
+      <section className="admin-metrics" aria-label="Marketplace overview">
         {metrics.map(([label, value, Icon, to, status]) => {
           const symbol = createElement(Icon);
           return (
@@ -654,163 +609,159 @@ export default function Admin({
           {!dialog && mutation.isSuccess && (
             <div role="status">Changes saved.</div>
           )}
-          {section === "Finance" ? (
-            <Invoices items={invoices} />
-          ) : (
-            <div className="bill-card admin-panel">
-              <div className="row">
-                <h2>
-                  {section === "Review"
-                    ? "Review queue"
-                    : section === "Support"
-                      ? "Support requests"
-                      : section === "Audit"
-                        ? "Audit log"
-                        : section}
-                </h2>
-                {section === "Categories" && (
-                  <button
-                    className="primary"
-                    onClick={() =>
-                      open({ category: true, title: "Add category" })
-                    }
-                  >
-                    <Plus />
-                    Add category
-                  </button>
-                )}
-              </div>
-              {section === "Review" && (
-                <div className="admin-queue">
-                  <button
-                    aria-pressed={filter === "Shops"}
-                    onClick={() =>
-                      go("Review", filter === "Shops" ? "" : "Shops")
-                    }
-                  >
-                    <Store />
-                    {waiting.length} {waiting.length === 1 ? "shop" : "shops"}
-                  </button>
-                  <button
-                    aria-pressed={filter === "Listings"}
-                    onClick={() =>
-                      go("Review", filter === "Listings" ? "" : "Listings")
-                    }
-                  >
-                    <FileText />
-                    {flagged.length}{" "}
-                    {flagged.length === 1 ? "listing" : "listings"}
-                  </button>
-                </div>
+          <div className="bill-card admin-panel">
+            <div className="row">
+              <h2>
+                {section === "Review"
+                  ? "Review queue"
+                  : section === "Support"
+                    ? "Support requests"
+                    : section === "Audit"
+                      ? "Audit log"
+                      : section}
+              </h2>
+              {section === "Categories" && (
+                <button
+                  className="primary"
+                  onClick={() =>
+                    open({ category: true, title: "Add category" })
+                  }
+                >
+                  <Plus />
+                  Add category
+                </button>
               )}
-              {section === "Plans" && (catalog.isPending || catalog.error) ? (
-                catalog.error ? (
-                  <div role="alert">
-                    Unable to load plans.{" "}
-                    <button onClick={() => catalog.refetch()}>Retry</button>
-                  </div>
-                ) : (
-                  <div role="status">Loading plans…</div>
-                )
+            </div>
+            {section === "Review" && (
+              <div className="admin-queue">
+                <button
+                  aria-pressed={filter === "Shops"}
+                  onClick={() =>
+                    go("Review", filter === "Shops" ? "" : "Shops")
+                  }
+                >
+                  <Store />
+                  {waiting.length} {waiting.length === 1 ? "shop" : "shops"}
+                </button>
+                <button
+                  aria-pressed={filter === "Listings"}
+                  onClick={() =>
+                    go("Review", filter === "Listings" ? "" : "Listings")
+                  }
+                >
+                  <FileText />
+                  {flagged.length}{" "}
+                  {flagged.length === 1 ? "listing" : "listings"}
+                </button>
+              </div>
+            )}
+            {section === "Limits" && (catalog.isPending || catalog.error) ? (
+              catalog.error ? (
+                <div role="alert">
+                  Unable to load limits.{" "}
+                  <button onClick={() => catalog.refetch()}>Retry</button>
+                </div>
               ) : (
-                <>
-                  {(rows.length > 0 || query || filter) && (
-                    <div className="admin-filters">
-                      <label className="invoice-search">
-                        <Search />
-                        <input
-                          type="search"
-                          placeholder={
-                            section === "Review"
-                              ? "Search the queue"
-                              : "Search " + section.toLowerCase()
-                          }
-                          aria-label={"Search " + section}
-                          value={query}
-                          onChange={(e) => {
-                            search(e.target.value);
-                            show(10);
-                          }}
-                        />
-                      </label>
-                      {section !== "Review" && (
-                        <select
-                          aria-label="Filter records"
-                          value={filter}
-                          onChange={(e) => {
-                            select(e.target.value);
-                            show(10);
-                          }}
-                        >
-                          <option value="">
-                            All{" "}
-                            {section === "Plans"
-                              ? "accounts"
-                              : section === "Audit"
-                                ? "actions"
-                                : "statuses"}
-                          </option>
-                          {[
-                            ...new Set([...filters, filter].filter(Boolean)),
-                          ].map((value) => (
+                <div role="status">Loading limits…</div>
+              )
+            ) : (
+              <>
+                {(rows.length > 0 || query || filter) && (
+                  <div className="admin-filters">
+                    <label className="invoice-search">
+                      <Search />
+                      <input
+                        type="search"
+                        placeholder={
+                          section === "Review"
+                            ? "Search the queue"
+                            : "Search " + section.toLowerCase()
+                        }
+                        aria-label={"Search " + section}
+                        value={query}
+                        onChange={(e) => {
+                          search(e.target.value);
+                          show(10);
+                        }}
+                      />
+                    </label>
+                    {section !== "Review" && (
+                      <select
+                        aria-label="Filter records"
+                        value={filter}
+                        onChange={(e) => {
+                          select(e.target.value);
+                          show(10);
+                        }}
+                      >
+                        <option value="">
+                          All{" "}
+                          {section === "Limits"
+                            ? "accounts"
+                            : section === "Audit"
+                              ? "actions"
+                              : "statuses"}
+                        </option>
+                        {[...new Set([...filters, filter].filter(Boolean))].map(
+                          (value) => (
                             <option key={value} value={value}>
                               {value[0].toUpperCase() + value.slice(1)}
                             </option>
-                          ))}
-                        </select>
-                      )}
-                      <small>
-                        {matches.length} of {rows.length}
-                      </small>
-                    </div>
-                  )}
-                  {matches.slice(0, limit).map((r) => (
-                    <Record
-                      key={r.type + r.item._id}
-                      record={r}
-                      open={open}
-                      run={run}
-                    />
-                  ))}
-                  {limit < matches.length && (
-                    <button className="plain" onClick={() => show(limit + 10)}>
-                      Show more
-                    </button>
-                  )}
-                  {!matches.length && (
-                    <div className="admin-empty">
-                      {query || filter ? (
-                        <>
-                          <Search />
-                          <h3>No matching records</h3>
-                          <button className="plain" onClick={() => go(section)}>
-                            Clear filters
-                          </button>
-                        </>
-                      ) : section === "Review" ? (
-                        <>
-                          <CircleCheck />
-                          <h3>All caught up</h3>
-                          <p>No shops or listings need review.</p>
-                          <button
-                            className="plain"
-                            onClick={() => go("Listings")}
-                          >
-                            View listings <ArrowUpRight />
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <FileText />
-                          <h3>No records yet</h3>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          )}
+                          ),
+                        )}
+                      </select>
+                    )}
+                    <small>
+                      {matches.length} of {rows.length}
+                    </small>
+                  </div>
+                )}
+                {matches.slice(0, limit).map((r) => (
+                  <Record
+                    key={r.type + r.item._id}
+                    record={r}
+                    open={open}
+                    run={run}
+                  />
+                ))}
+                {limit < matches.length && (
+                  <button className="plain" onClick={() => show(limit + 10)}>
+                    Show more
+                  </button>
+                )}
+                {!matches.length && (
+                  <div className="admin-empty">
+                    {query || filter ? (
+                      <>
+                        <Search />
+                        <h3>No matching records</h3>
+                        <button className="plain" onClick={() => go(section)}>
+                          Clear filters
+                        </button>
+                      </>
+                    ) : section === "Review" ? (
+                      <>
+                        <CircleCheck />
+                        <h3>All caught up</h3>
+                        <p>No shops or listings need review.</p>
+                        <button
+                          className="plain"
+                          onClick={() => go("Listings")}
+                        >
+                          View listings <ArrowUpRight />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <FileText />
+                        <h3>No records yet</h3>
+                      </>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </section>
       </div>
       {dialog && (

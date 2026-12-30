@@ -37,7 +37,6 @@ import "./styles/public.css";
 import Neighbourhood from "./pages/Neighbourhood";
 import DealerPortal from "./pages/DealerPortal";
 import Workspace from "./pages/Workspace";
-import { Pricing } from "./pages/Billing";
 
 const Explore = lazy(() => import("./pages/Explore"));
 const categories = [
@@ -191,11 +190,7 @@ export default function App() {
             <nav className={menu ? "open" : ""} onClick={() => setMenu(false)}>
               <NavLink to="/explore">Explore</NavLink>
               <NavLink to="/blog">Blog</NavLink>
-              <NavLink to="/pricing">Pricing</NavLink>
               {user && <NavLink to={home}>Dashboard</NavLink>}
-              {user && user.role !== "superadmin" && (
-                <NavLink to="/account/billing">Billing</NavLink>
-              )}
               {user ? (
                 <button className="plain" onClick={logout}>
                   <LogOut /> Sign out
@@ -263,14 +258,7 @@ export default function App() {
             path="/shop-portal"
             element={<Navigate to="/login" replace />}
           />
-          <Route
-            path="/pricing"
-            element={
-              <main className="wrap section">
-                <Pricing user={user} />
-              </main>
-            }
-          />
+          <Route path="/pricing" element={<Navigate to="/" replace />} />
           {["/explore", "/listing/:id", "/listings/:id"].map((p) => (
             <Route
               key={p}
@@ -300,15 +288,8 @@ export default function App() {
                 <p role="alert">Unable to load account. Refresh to retry.</p>
               ) : !user ? (
                 <Navigate to="/login" />
-              ) : pathname === home ||
-                (pathname === "/account/billing" &&
-                  user.role !== "superadmin") ? (
-                <Workspace
-                  theme={theme}
-                  key={pathname}
-                  user={user}
-                  billing={pathname === "/account/billing"}
-                />
+              ) : pathname === home ? (
+                <Workspace theme={theme} key={pathname} user={user} />
               ) : (
                 <Navigate to={home} replace />
               )
