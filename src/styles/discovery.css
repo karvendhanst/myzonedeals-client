@@ -1,0 +1,191 @@
+/* Search, map and listing views */
+.explorer .toolbar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 3%;
+  gap: 12px;
+}
+.explorer .toolbar .search {
+  background: var(--bg);
+  border-radius: var(--corner);
+  max-width: 640px;
+}
+.explorer .toolbar input {
+  background: transparent;
+}
+.explorer .toolbar .search .primary {
+  padding-inline: 21px;
+}
+.explorer .toolbar > button,
+.explorer .toolbar > select {
+  min-height: 46px;
+}
+.explorer .toolbar > button[aria-label] {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: transparent;
+}
+.explorer .toolbar > button:hover {
+  border-color: var(--accent);
+}
+.explorer .toolbar .toggle {
+  gap: 6px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.explorer .areaLabel {
+  color: var(--accent);
+  font-weight: 500;
+}
+.explorer .maplayout aside {
+  border-right: 1px solid var(--border);
+  padding: 18px;
+  background: var(--bg);
+}
+.explorer .results-heading h3 {
+  font-size: 18px;
+}
+.explorer aside .result {
+  gap: 14px;
+  padding: 11px;
+  min-height: 112px;
+  margin: 13px 0;
+  border-radius: var(--corner);
+  box-shadow: var(--shadow);
+}
+.explorer aside .listing-card:has(.listing-locate) .result {
+  padding-right: 46px;
+}
+.explorer aside .result[data-active="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--tint);
+}
+.explorer aside .listing-copy h3 {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.explorer aside .listing-copy {
+  gap: 5px;
+}
+.explorer aside .listing-price,
+.fresh-list .listing-price {
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 15px;
+}
+.explorer aside .listing-locate {
+  top: 10px;
+  right: 9px;
+  border-radius: var(--corner);
+}
+.explorer aside[aria-busy="true"] .listing-card {
+  opacity: 0.6;
+}
+.explorer .listing-anchor .marker,
+.explorer .areaBtn,
+.explorer .pin-count {
+  border-radius: var(--corner);
+  box-shadow: 0 3px 10px #09243333;
+}
+.explorer .listing-anchor .marker {
+  min-height: 35px;
+  min-width: 35px;
+}
+.explorer .mapNotice,
+.canvas .mapProgress {
+  border-radius: var(--corner);
+}
+.explorer .areaBtn {
+  border-color: transparent;
+  font-weight: 600;
+  padding-inline: 18px;
+}
+main.listing-detail {
+  padding-top: 24px;
+  font-size: 14px;
+}
+.listing-detail .detail-tools {
+  margin-bottom: 22px;
+}
+.listing-detail .detail-tools button {
+  min-height: 40px;
+  padding: 8px 13px;
+}
+.listing-detail .detail-info h1 {
+  font-size: clamp(22px, 2.3vw, 30px);
+  line-height: 1.25;
+  margin-top: 16px;
+}
+.listing-detail .detail-price {
+  font-size: 23px;
+}
+.listing-detail .detail-meta {
+  font-size: 13px;
+  margin-top: 12px;
+}
+.listing-detail .detail-tags span {
+  border-radius: var(--corner);
+  padding: 5px 12px;
+}
+.listing-detail .detail-contact a {
+  min-height: 47px;
+}
+.listing-detail .detail-about h2 {
+  font-size: 17px;
+}
+.listing-detail .detail-about p {
+  font-size: 14px;
+  line-height: 1.76;
+}
+.listing-detail .photo-stage .photo-open {
+  border-radius: var(--corner);
+}
+.listing-detail .photo-strip {
+  gap: 12px;
+}
+@media (max-width: 720px) {
+  .explorer .toolbar {
+    padding: 10px 3%;
+    gap: 8px;
+  }
+  .explorer .toolbar .search {
+    max-width: none;
+  }
+  .explorer .toolbar .search .primary {
+    padding-inline: 14px;
+  }
+  .explorer .toolbar > select {
+    font-size: 14px;
+  }
+  .explorer .toolbar > button,
+  .explorer .toolbar > select {
+    min-height: 42px;
+  }
+  .explorer .maplayout aside {
+    padding: 12px;
+  }
+  .explorer aside .result {
+    margin: 10px 0;
+    gap: 10px;
+  }
+  .explorer .areaBtn {
+    left: 50%;
+    translate: -50%;
+    white-space: nowrap;
+  }
+  main.listing-detail {
+    padding-top: 15px;
+  }
+  .listing-detail .detail-tools {
+    margin-bottom: 15px;
+  }
+}
+@media (max-width: 370px) {
+  .explorer .toolbar > button {
+    padding-inline: 9px;
+  }
+  .explorer .toolbar > select {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+}

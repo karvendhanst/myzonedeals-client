@@ -42,7 +42,7 @@
   color: white;
   border: 0;
   padding: 6px 20px;
-  border-radius: 0;
+  border-radius: var(--corner);
   white-space: normal;
 }
 .admin-metrics button + button {
@@ -92,13 +92,6 @@
   border: 0;
   min-height: 39px;
   color: var(--muted);
-}
-.admin-menu button:is(:hover, [aria-pressed="true"]) {
-  background: var(--tint);
-  color: var(--accent);
-}
-.admin-menu button[aria-pressed="true"] {
-  box-shadow: inset 3px 0 var(--accent);
 }
 .admin-menu button span {
   margin-left: auto;
@@ -250,7 +243,7 @@
   padding: 10px;
   background: var(--tint);
   color: var(--accent);
-  border-radius: 50%;
+  border-radius: var(--corner);
   margin-bottom: 6px;
 }
 .admin-empty p {
@@ -298,9 +291,6 @@
     justify-content: center;
     font-size: 11px;
     min-height: 40px;
-  }
-  .admin-menu button[aria-pressed="true"] {
-    box-shadow: none;
   }
   .admin-menu button span {
     margin-left: 0;

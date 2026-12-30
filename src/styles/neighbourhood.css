@@ -1,171 +1,341 @@
-.hero .neighbourhood {
-  --street: light-dark(#a1b6c4, #1e344b);
-  --stripe: light-dark(#f8fafb, #658098);
-  --walk: light-dark(#e9e9db, #40536b);
-  --curb: light-dark(#a1a9b2, #16283c);
-  --grass: light-dark(#96d5ad, #22615c);
-  --leaves: light-dark(#3ab88c, #1db798);
-  --face: light-dark(#fff3da, #536984);
-  --side: light-dark(#a4bbcc, #354361);
-  --roof: light-dark(#f9fcfd, #637893);
-  --ridge: light-dark(#ffffff, #9caec5);
-  --lit: light-dark(#f8d582, #ffce88);
-  --glass: light-dark(#4c819b, #172c4b);
-  --display: light-dark(#51859b, #efac67);
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  container-type: inline-size;
-  min-height: 390px;
-}
-.district {
+.hero,
+.auth-scene {
+  background: linear-gradient(
+    110deg,
+    light-dark(#e5f7ef, #143b38) 18%,
+    light-dark(#cff1e9, #175354) 70%,
+    light-dark(#bde7e7, #224757)
+  );
   position: relative;
-  flex: 1;
   isolation: isolate;
   overflow: hidden;
+  border-radius: var(--corner);
 }
-.streets {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+.hero {
+  display: grid;
+  grid-template-columns: 53% 47%;
+  align-items: center;
+  margin: 28px 0 42px;
 }
-.district:before {
-  content: "";
-  position: absolute;
+.hero > .stack {
+  padding: clamp(34px, 4vw, 60px) 0 clamp(32px, 3.3vw, 48px)
+    clamp(28px, 4.5vw, 68px);
+  gap: 18px;
+  align-items: start;
+  position: relative;
   z-index: 1;
-  inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 40%, #05193730);
 }
-.district .place {
-  --label: light-dark(#fff, #102137);
-  position: absolute;
-  z-index: 2;
-  transform: translate(-50%, -50%);
-  padding: 7px 11px;
-  gap: 6px;
-  font-size: 12px;
-  min-height: 35px;
-  background: var(--label);
-  color: var(--ink);
-  border: 1px solid #ffffff40;
+.hero .stack > * {
+  pointer-events: auto;
+}
+.hero .eyebrow {
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
+  color: light-dark(#066850, #aff4cf);
+}
+.hero .eyebrow svg {
+  width: 19px;
+  height: 19px;
+}
+.hero h1 {
+  font-size: clamp(40px, 4.6vw, 64px);
+  line-height: 1.09;
+  letter-spacing: -0.058em;
+  font-weight: 700;
+  color: light-dark(#0b3435, #fff);
+}
+.hero h1 em {
+  color: light-dark(#007965, #7ceed0);
+  font-style: normal;
+}
+.hero p {
+  max-width: 440px;
+  line-height: 1.7;
+  font-size: 15px;
+  color: light-dark(#3f605d, #d1e9e6);
+}
+.hero .search {
+  width: min(100%, 500px);
+  padding: 7px 7px 7px 18px;
+  gap: 10px;
+  border: 1px solid #0731290a;
+  border-radius: var(--corner);
   box-shadow:
-    0 4px 12px #03152840,
-    0 1px 3px #03152826;
-  transition:
-    transform 0.18s,
-    background 0.18s,
-    box-shadow 0.18s;
+    0 8px 28px #043a3212,
+    0 2px 4px #043a320c;
+  margin-top: 7px;
 }
-.place svg.lucide {
-  color: light-dark(var(--place), #a4e9ef);
-  stroke-width: 2;
+.hero .search > svg {
+  width: 21px;
+  height: 21px;
 }
-.place:after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: calc(50% - 6px);
-  border: 6px solid transparent;
-  border-top-color: var(--label);
+.hero .search input {
+  font-size: 14px;
+  background: transparent;
 }
-.place:before {
-  content: "";
-  position: absolute;
-  inset: -6px;
+.hero .search .primary {
+  padding-inline: 20px;
+  min-height: 46px;
 }
-.district .place:hover,
-.district .place:focus-visible {
-  transform: translate(-50%, calc(-50% - 4px));
-  z-index: 4;
-}
-.district .place[aria-pressed="true"] {
-  --label: var(--place);
-  color: white;
-  box-shadow:
-    0 0 0 2px #fff,
-    0 0 0 7px #ffffff38,
-    0 8px 20px #081f4280;
-  z-index: 3;
-}
-.place[aria-pressed="true"] svg.lucide {
-  color: white;
-}
-.district .place:focus-visible {
-  outline: 3px solid #ffbd4a;
-  outline-offset: 5px;
-}
-.districtBar {
-  padding: 14px 18px;
-  background: var(--paper);
+.hero-actions {
   display: flex;
   align-items: center;
-  gap: 14px;
-  border-top: 1px solid var(--border);
+  gap: 20px;
+  flex-wrap: wrap;
 }
-.districtBar .line {
-  gap: 5px;
-}
-.districtBar button {
+.hero-actions :is(.plain, a.line) {
+  font-size: 13px;
+  min-height: 36px;
   padding: 0;
-  width: 36px;
-  min-height: 38px;
+  gap: 7px;
+  color: light-dark(#006652, #9ef0d6);
 }
-.districtBar h3 {
-  font-size: 14px;
+.hero-actions a.line:before {
+  content: "";
+  height: 15px;
+  border-left: 1px solid currentColor;
+  opacity: 0.3;
+  margin-right: 13px;
 }
-.districtBar small {
-  font-size: 11px;
+.hero-actions :is(.plain, a.line):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
 }
-.districtBar .primary {
-  margin-left: auto;
-  min-height: 38px;
-  font-size: 12px;
+.neighbourhood {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 53%;
+  isolation: isolate;
 }
-
-@container (max-width:470px) {
-  .district .place {
+.street-art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.street-link {
+  --pin: #007565;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: clamp(11px, 1vw, 14px);
+  font-weight: 600;
+  background: white;
+  border-radius: var(--corner);
+  padding: 6px 15px 6px 6px;
+  color: #123934;
+  box-shadow:
+    0 8px 20px #113f4230,
+    0 2px 4px #0e553319;
+  transition:
+    translate 0.25s,
+    box-shadow 0.25s;
+}
+.street-link:after {
+  position: absolute;
+  content: "";
+  bottom: -5px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  background: white;
+  rotate: 45deg;
+  border-radius: var(--corner);
+}
+.street-link svg.lucide {
+  padding: 6px;
+  width: 28px;
+  height: 28px;
+  background: var(--pin);
+  border-radius: var(--corner);
+  color: white;
+  stroke-width: 2.2;
+}
+.street-link:is(:hover, :focus-visible) {
+  text-decoration: none;
+  translate: 0 -5px;
+  box-shadow: 0 12px 24px #113f4244;
+}
+.street-Rentals {
+  left: 14%;
+  bottom: 71%;
+  --pin: #426bd3;
+}
+.street-Offers {
+  left: 46%;
+  bottom: 81%;
+}
+.street-Events {
+  right: 5%;
+  bottom: 59%;
+  --pin: #9151bb;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clouds {
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+  .street-link {
+    animation: pinDrop 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.3) 0.2s backwards;
+  }
+  .street-Offers {
+    animation-delay: 0.34s;
+  }
+  .street-Events {
+    animation-delay: 0.48s;
+  }
+  .scooter {
+    animation: arrive 1s cubic-bezier(0.19, 0.66, 0.25, 1) backwards;
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(-18px);
+  }
+}
+@keyframes pinDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.88);
+  }
+}
+@keyframes arrive {
+  from {
+    translate: -135px;
+    opacity: 0;
+  }
+}
+@media (max-width: 1040px) {
+  .hero {
+    grid-template-columns: 54% 46%;
+  }
+  .hero .stack {
+    gap: 14px;
+    padding-left: 28px;
+  }
+  .hero p {
+    font-size: 14px;
+  }
+  .hero .search {
+    gap: 6px;
+    padding-left: 12px;
+  }
+  .hero .search input {
+    font-size: 13px;
+  }
+  .hero .search .primary {
+    padding-inline: 13px;
+  }
+  .street-link {
+    padding: 5px 11px 5px 5px;
+  }
+  .street-link svg.lucide {
+    width: 23px;
+    height: 23px;
+    padding: 4px;
+  }
+}
+@media (max-width: 840px) {
+  .hero {
+    margin: 18px 0 28px;
+    grid-template-columns: 1fr;
+    border-radius: var(--corner);
+  }
+  .hero .stack {
+    padding: 32px 22px 0;
+    align-items: center;
+    text-align: center;
+    gap: 13px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 8.9vw, 52px);
+  }
+  .hero .search {
+    margin-top: 2px;
+  }
+  .hero .search input {
+    font-size: 16px;
+  }
+  .hero .search input::placeholder {
+    font-size: 13px;
+  }
+  .neighbourhood {
+    position: relative;
+    width: min(100%, 540px);
+    margin: 0 auto;
+  }
+  .street-art {
+    width: 100%;
+  }
+  .hero-actions {
+    gap: 13px;
+    justify-content: center;
+  }
+  .hero-actions :is(.plain, a.line) {
+    font-size: 12px;
+  }
+  .hero-actions a.line:before {
+    margin-right: 6px;
+  }
+}
+@media (max-width: 540px) {
+  .hero .stack {
+    padding: 26px 16px 0;
+    gap: 11px;
+  }
+  .hero .eyebrow {
+    font-size: 10px;
+  }
+  .hero p {
+    font-size: 13px;
+    max-width: 335px;
+  }
+  .hero .search {
+    padding: 5px 5px 5px 10px;
+    border-radius: var(--corner);
+  }
+  .hero .search .primary {
+    min-height: 42px;
+    padding-inline: 12px;
+  }
+  .hero .search input::placeholder {
     font-size: 11px;
-    gap: 4px;
-    padding: 6px 8px;
   }
-  .place svg.lucide {
-    width: 15px;
-    height: 15px;
-  }
-  .districtBar {
-    padding: 10px;
-    gap: 10px;
-    min-height: 76px;
-  }
-  .districtBar .primary span {
+  .hero .search .primary svg {
     display: none;
   }
-  .districtBar .primary {
-    padding: 8px 10px;
-  }
-}
-@container (max-width:340px) {
-  .district .place {
+  .street-link {
     font-size: 10px;
-    padding: 5px 6px;
+    gap: 4px;
+    padding: 4px 9px 4px 4px;
   }
-  .districtBar button {
-    width: 34px;
+  .street-Rentals {
+    left: 9%;
   }
-  .districtBar .line {
-    gap: 3px;
+  .street-Offers {
+    left: 43%;
+    bottom: 80%;
+  }
+  .street-Events {
+    right: 2%;
   }
 }
-@media (max-width: 720px) {
-  .hero .neighbourhood {
-    min-height: clamp(340px, 76vw, 440px);
+@media (max-width: 375px) {
+  .hero .search > svg {
+    display: none;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .district .place {
-    transition: none;
+  .hero-actions {
+    gap: 5px;
+  }
+  .hero-actions :is(.plain, a.line) {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .hero h1 {
+    font-size: 8.5vw;
   }
 }

@@ -8,11 +8,6 @@
   justify-self: center;
   gap: 14px;
 }
-.publisher-page .bill-plan .manage-plan {
-  color: #8ef7db;
-  width: fit-content;
-  font-weight: 500;
-}
 .dash-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -147,7 +142,7 @@
   content: "";
   height: 6px;
   width: 6px;
-  border-radius: 50%;
+  border-radius: var(--corner);
   background: currentColor;
 }
 .post-state[data-state="live"] {

@@ -1,0 +1,83 @@
+@keyframes enter-surface {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes reveal-content {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero .stack,
+  .auth-layout,
+  .reading > article,
+  .compose-form,
+  .detail-layout,
+  .dash-post,
+  .admin-record,
+  .bill-modal[open],
+  .report-dialog[open],
+  nav.open,
+  .faq details[open] p,
+  .accountCard [role="alert"] {
+    animation: enter-surface 0.32s cubic-bezier(0.22, 0.7, 0.28, 1) both;
+  }
+  .photo-stage img,
+  .photo-viewer img,
+  .listing-card,
+  .fresh-list .result,
+  .admin-panel,
+  .bill-overview {
+    animation: reveal-content 0.24s ease-out;
+  }
+  .landing .categoryCards a {
+    animation: reveal-content 0.32s ease-out backwards;
+  }
+  .landing .categoryCards a:nth-child(n + 3) {
+    animation-delay: 0.05s;
+  }
+  .landing .categoryCards a:nth-child(n + 5) {
+    animation-delay: 0.1s;
+  }
+  .landing .categoryCards a:nth-child(n + 7) {
+    animation-delay: 0.15s;
+  }
+  .landing .homeSections a.line:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .admin-menu button svg,
+  .bill-icon svg,
+  .step svg {
+    transition: transform 0.25s;
+  }
+  .admin-menu button:hover svg,
+  .dash-stats .bill-card:hover svg,
+  .step:hover svg {
+    transform: scale(1.12);
+  }
+  body :is(.primary, .btn, .plain):not(:disabled) {
+    transition:
+      background 0.2s,
+      transform 0.2s,
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root *,
+  #root *::before,
+  #root *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

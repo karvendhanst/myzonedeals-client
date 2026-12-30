@@ -150,6 +150,33 @@ export function Invoices({ items = [] }) {
     </section>
   );
 }
+function PostingMeter({ value, limit, label, children }) {
+  const progress = Math.min(1, value / Math.max(1, limit));
+  return (
+    <div className="posting-meter">
+      <div className="usage-ring">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="34" />
+          <circle
+            cx="40"
+            cy="40"
+            r="34"
+            pathLength="100"
+            strokeDasharray={progress * 100 + " 100"}
+          />
+        </svg>
+        <strong>
+          {value}
+          <span> / {limit}</span>
+        </strong>
+      </div>
+      <div>
+        <h3>{label}</h3>
+        <small>{children}</small>
+      </div>
+    </div>
+  );
+}
 export function AccountOverview({ access: a, user, send, mutation, active }) {
   const [dialog, open] = useState(null);
   const [accountError, setError] = useState("");
@@ -168,51 +195,43 @@ export function AccountOverview({ access: a, user, send, mutation, active }) {
     <>
       <div className="bill-overview">
         <section className="bill-summary">
-          <div className="bill-plan">
-            <div className="line">
-              <FileText /> Active posts
-            </div>
-            <h2>
-              {active} / {a.plan.posts} <span>Free</span>
+          <div className="row posting-title">
+            <h2 className="line">
+              <FileText /> Posting activity
             </h2>
-            <div className="line">
-              {openSlots} active {openSlots === 1 ? "slot" : "slots"} available
-              now
-            </div>
-            {active >= a.plan.posts && (
-              <small>Archive a post or schedule after one ends.</small>
-            )}
-            {a.subscription && !a.cancelled && (
-              <button
-                className="plain"
-                disabled={mutation.isPending}
-                onClick={() => show("cancel")}
-              >
-                Cancel renewal
-              </button>
-            )}
+            <span className="line">
+              <CalendarDays /> Monthly reset {date(a.reset)} (IST)
+            </span>
           </div>
-          <div className="bill-usage">
-            <div className="row">
-              <b>Monthly publications</b>
-              <span>
-                {a.used} / {a.plan.posts}
-              </span>
-            </div>
-            <progress
-              aria-label="Publications used this month"
-              max={Math.max(1, a.plan.posts)}
-              value={a.used}
-            />
-            <div>
-              {monthlyRemaining}{" "}
-              {monthlyRemaining === 1 ? "publication" : "publications"}{" "}
-              remaining
-            </div>
-            <div className="line">
-              <CalendarDays /> Resets {date(a.reset)} (IST)
-            </div>
-          </div>
+          <PostingMeter
+            label="Active posts"
+            value={active}
+            limit={a.plan.posts}
+          >
+            {openSlots
+              ? openSlots +
+                (openSlots === 1
+                  ? " slot available now"
+                  : " slots available now")
+              : "Archive a post or schedule after one ends."}
+          </PostingMeter>
+          <PostingMeter
+            label="Monthly publications"
+            value={a.used}
+            limit={a.plan.posts}
+          >
+            {monthlyRemaining}{" "}
+            {monthlyRemaining === 1 ? "publication" : "publications"} remaining
+          </PostingMeter>
+          {a.subscription && !a.cancelled && (
+            <button
+              className="plain"
+              disabled={mutation.isPending}
+              onClick={() => show("cancel")}
+            >
+              Cancel renewal
+            </button>
+          )}
         </section>
         <section className="bill-card bill-account">
           <div className="line">

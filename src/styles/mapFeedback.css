@@ -1,6 +1,6 @@
 .canvas,
 .picker {
-  background-color: light-dark(#f3f5f7, #172538);
+  background-color: light-dark(#e9f2ed, #14282d);
   background-image:
     linear-gradient(30deg, transparent 49%, var(--border) 50%, transparent 51%),
     linear-gradient(-30deg, transparent 49%, var(--border) 50%, transparent 51%);

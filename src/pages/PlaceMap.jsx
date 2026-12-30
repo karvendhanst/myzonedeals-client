@@ -18,7 +18,7 @@ export function PlaceMap({ theme, ...props }) {
     <Map
       {...props}
       mapTypeId="roadmap"
-      backgroundColor={dark ? "#172538" : "#f3f5f7"}
+      backgroundColor={dark ? "#14282d" : "#e9f2ed"}
       styles={dark ? placeStyles.dark : placeStyles.light}
       clickableIcons={false}
       disableDefaultUI

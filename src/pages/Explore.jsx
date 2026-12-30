@@ -1,4 +1,6 @@
+import { categoryColor } from "../categories";
 import Detail from "./ListingDetail";
+import "../styles/discovery.css";
 import MapFeedback from "./MapFeedback";
 import { lookupPlace } from "../api/localities";
 import { useQuery } from "@tanstack/react-query";
@@ -7,46 +9,17 @@ import { readViewport, mapSearchPath } from "../api/mapSearch";
 import { useState, useEffect, useRef } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { APIProvider, useMap } from "@vis.gl/react-google-maps";
-import { ArrowUpRight, MapPin, LocateFixed, Search } from "lucide-react";
-import { useData, listingPrice, locate } from "../api/client";
+import ListingSummary from "./ListingSummary";
+import {
+  MapPin,
+  LocateFixed,
+  Search,
+  List,
+  Map as MapIcon,
+} from "lucide-react";
+import { useData, locate } from "../api/client";
 const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-const colors = {
-  Offers: 0,
-  Rentals: 1,
-  Events: 2,
-  "Buy & Sell": 3,
-  Services: 4,
-  Jobs: 5,
-  Vehicles: 6,
-  Giveaways: 7,
-};
 const position = ([lng, lat]) => ({ lng, lat });
-function ListingSummary({ item, showArrow = true }) {
-  const price = listingPrice(item.price);
-  return (
-    <>
-      <span className="listing-photo">
-        {item.images?.[0] ? (
-          <img loading="lazy" src={item.images[0]} alt="" />
-        ) : (
-          <MapPin />
-        )}
-      </span>
-      <div className="listing-copy">
-        <span className="listing-category">{item.category}</span>
-        <h3>{item.title}</h3>
-        {item.area && (
-          <span className="listing-area">
-            <MapPin />
-            {item.area}
-          </span>
-        )}
-        {price && <span className="listing-price">{price}</span>}
-      </div>
-      {showArrow && <ArrowUpRight className="listing-arrow" />}
-    </>
-  );
-}
 function Results({ items, active, highlight, showOnMap }) {
   return items.map((p) => {
     const coords = p.location?.coordinates;
@@ -144,7 +117,7 @@ function Pins({ pins, select, items, active, highlight }) {
             aria-label={
               p.n > 1 ? p.n + " listings" : p.title || p.category + " listing"
             }
-            style={{ background: "var(--c" + (colors[p.category] ?? 0) + ")" }}
+            style={{ background: categoryColor(p.category) }}
             onClick={() => {
               hide();
               if (
@@ -424,6 +397,7 @@ export default function Explore({ theme }) {
             }, alert)
           }
           aria-label="Use current location"
+          title="Use current location"
         >
           <LocateFixed />
         </button>
@@ -433,7 +407,17 @@ export default function Explore({ theme }) {
             className="toggle"
             onClick={() => setList(!list)}
           >
-            {list ? "Map" : "List"}
+            {list ? (
+              <>
+                <MapIcon />
+                Map
+              </>
+            ) : (
+              <>
+                <List />
+                List
+              </>
+            )}
           </button>
         )}
         {locality && (
@@ -453,9 +437,12 @@ export default function Explore({ theme }) {
         }
       >
         {hasItems && (
-          <aside aria-busy={current.isPlaceholderData}>
+          <aside
+            aria-label="Matching listings"
+            aria-busy={current.isPlaceholderData}
+          >
             <div className="row results-heading">
-              <h3>
+              <h3 aria-live="polite">
                 {results.count} {results.count === 1 ? "result" : "results"}
               </h3>
               {selected && (

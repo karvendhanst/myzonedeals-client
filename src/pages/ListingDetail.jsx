@@ -21,6 +21,7 @@ import "../styles/listingDetail.css";
 function Gallery({ images, title }) {
   const [index, setIndex] = useState(0);
   const viewer = useRef(null);
+  const swipe = useRef(null);
   const many = images.length > 1;
   function step(delta) {
     setIndex((i) => (i + delta + images.length) % images.length);
@@ -55,6 +56,22 @@ function Gallery({ images, title }) {
       className="detail-gallery"
       aria-label="Listing photos"
       onKeyDown={keys}
+      onTouchStart={(event) => {
+        swipe.current =
+          many && event.touches.length === 1 ? event.touches[0] : null;
+      }}
+      onTouchMove={(event) => {
+        if (event.touches.length > 1) swipe.current = null;
+      }}
+      onTouchEnd={(event) => {
+        if (!swipe.current) return;
+        const point = event.changedTouches[0];
+        const dx = point.clientX - swipe.current.clientX;
+        const dy = point.clientY - swipe.current.clientY;
+        swipe.current = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5)
+          step(dx < 0 ? 1 : -1);
+      }}
     >
       <div className="photo-stage">
         <button
@@ -62,7 +79,7 @@ function Gallery({ images, title }) {
           aria-label="Expand photo"
           onClick={() => viewer.current.showModal()}
         >
-          <img src={images[index]} alt={title} />
+          <img key={index} src={images[index]} alt={title} />
           <span>
             <Expand />
           </span>
@@ -91,7 +108,7 @@ function Gallery({ images, title }) {
           if (e.target === e.currentTarget) viewer.current.close();
         }}
       >
-        <img src={images[index]} alt={title} />
+        <img key={index} src={images[index]} alt={title} />
         <button
           className="photo-close"
           aria-label="Close photos"

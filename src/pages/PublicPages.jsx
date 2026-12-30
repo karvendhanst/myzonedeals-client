@@ -177,27 +177,6 @@ const policies = {
       ],
     ],
   ],
-  about: [
-    "About MyZoneDeals",
-    [
-      [
-        "A map for everyday local searches",
-        "Find shop offers, rental homes, things to do and people offering services in your area. Browse the map freely, compare the details and contact the publisher directly.",
-      ],
-      [
-        "For individuals",
-        "Choose a category, add a price and public contact number, and place a pin near the item or event. Save a draft before submitting it for publication.",
-      ],
-      [
-        "For local businesses",
-        "Register a shop, confirm its entrance on the map and submit it for review. Once approved, publish time-limited offers and check views and contact activity in your dashboard.",
-      ],
-      [
-        "Free access",
-        "Browse without an account or register to publish for free. Buyers and sellers arrange transactions directly.",
-      ],
-    ],
-  ],
 };
 function Cards() {
   return (
@@ -251,7 +230,7 @@ export function HomeSections({ user }) {
     <div className="homeSections">
       <section>
         <div className="eyebrow">How it works</div>
-        <h2>From map to doorstep</h2>
+        <h2>Find it on the map</h2>
         <div className="storyGrid">
           {[
             [
@@ -286,7 +265,7 @@ export function HomeSections({ user }) {
       </section>
       <section>
         <div className="row">
-          <h2>Publish in your neighbourhood</h2>
+          <h2>Post in your neighbourhood</h2>
         </div>
         <div className="split">
           {["individual", "shop_owner"].map((role, i) => {
@@ -300,7 +279,7 @@ export function HomeSections({ user }) {
                 </div>
                 <p>
                   {i
-                    ? "Register your shop, mark the entrance and schedule offers. See how often people view your offers and contact you."
+                    ? "Put your shop on the map, schedule offers and see how many people viewed them or reached out."
                     : "List a home for rent, sell an item or promote a workshop. Choose your location and manage all your posts in one place."}
                 </p>
                 {limits && (
@@ -330,7 +309,7 @@ export function HomeSections({ user }) {
       </section>
       <section>
         <div className="row">
-          <h2>From the MyZoneDeals blog</h2>
+          <h2>Local guides</h2>
           <Link to="/blog">All articles →</Link>
         </div>
         <Cards />
@@ -360,12 +339,12 @@ export function Footer({ theme }) {
         <div className="footLinks">
           <div>
             <Brand theme={theme} />
-            <p>Local offers, rentals and events on one map.</p>
+            <p>Discover more right next door.</p>
           </div>
           <div>
             <h3>Marketplace</h3>
             <Link to="/explore">Explore map</Link>
-            <Link to="/blog">Blog</Link>
+            <Link to="/blog">Local guides</Link>
           </div>
           <div>
             <h3>Company</h3>
@@ -494,17 +473,6 @@ export function PublicPage() {
       ) : (
         <article className="panel stack">
           <h1>{title}</h1>
-          {page === "about" && (
-            <small>
-              Indian city coordinates adapted from{" "}
-              <a href="https://www.geonames.org/">GeoNames</a> via
-              all-the-cities, under{" "}
-              <a href="https://creativecommons.org/licenses/by/4.0/">
-                CC BY 4.0
-              </a>
-              .
-            </small>
-          )}
           {guide && <p>{guide.lead}</p>}
           {sections.map(([h, copy]) => (
             <section key={h}>

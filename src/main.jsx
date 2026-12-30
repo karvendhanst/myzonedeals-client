@@ -5,7 +5,11 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import "@fontsource/poppins/latin-400.css";
 import "@fontsource/poppins/latin-500.css";
 import "@fontsource/poppins/latin-600.css";
+import "@fontsource/poppins/latin-700.css";
 import "./index.css";
+import "./styles/experience.css";
+import "./styles/workspaces.css";
+import "./styles/motion.css";
 import { cache } from "./api/client";
 import App from "./App";
 // Clear obsolete bearer credentials after the session migration.

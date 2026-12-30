@@ -178,7 +178,10 @@ function DashboardPosts({ data, business, theme, send, mutation }) {
                 )}
                 {shop.name}
               </div>
-              <small>
+              <small
+                className="post-state"
+                data-state={shop.isVerified ? "live" : shop.status || "pending"}
+              >
                 {shop.isVerified
                   ? "Verified"
                   : shop.status || "Awaiting approval"}
@@ -392,7 +395,12 @@ export default function Dashboard({
   return (
     <main className="wrap billing-page publisher-page">
       <div className="row bill-heading">
-        <h1>{overview ? "Dashboard" : tab}</h1>
+        <div>
+          <small className="workspace-label">
+            {business ? "Business" : "Individual"} workspace
+          </small>
+          <h1>{overview ? "Dashboard" : tab}</h1>
+        </div>
         <div className="line actions">
           {overview ? (
             <>

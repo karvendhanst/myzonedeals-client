@@ -1,0 +1,459 @@
+/* Publishing and moderation */
+.publisher-page.wrap,
+.admin-page.wrap {
+  max-width: 1180px;
+  gap: 22px;
+  padding-block: 32px 60px;
+}
+.publisher-page .bill-heading h1,
+.admin-page .admin-top h1 {
+  font-size: clamp(24px, 2.3vw, 32px);
+}
+.workspace-label {
+  text-transform: uppercase;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.publisher-page .bill-heading .actions button,
+.admin-top .actions button {
+  min-height: 42px;
+  font-size: 13px;
+}
+.publisher-page .bill-overview {
+  gap: 18px;
+}
+.publisher-page .bill-summary,
+.admin-page .admin-metrics {
+  background:
+    radial-gradient(
+      circle at 95% -50%,
+      transparent 0 28%,
+      #a8ffe70c 28.2% 36%,
+      transparent 36.2% 43%,
+      #a8ffe70a 43.2% 49%,
+      transparent 49.2%
+    ),
+    linear-gradient(117deg, #0c3438, #075b51);
+  color: white;
+}
+.publisher-page .bill-summary {
+  padding: 22px 26px;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.posting-title {
+  grid-column: 1/-1;
+  border-bottom: 1px solid #ffffff2b;
+  padding-bottom: 15px;
+}
+.posting-title h2 {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.posting-title span {
+  font-size: 12px;
+  color: #d6f8ed;
+}
+.posting-title svg {
+  color: #7ae2ba;
+}
+.posting-meter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.posting-meter h3 {
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+.posting-meter small {
+  color: #cce6e2;
+  line-height: 1.55;
+  margin-top: 4px;
+}
+.usage-ring {
+  position: relative;
+  width: 78px;
+  aspect-ratio: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.usage-ring svg {
+  position: absolute;
+  width: 100%;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: #ffffff28;
+  stroke-width: 6;
+}
+.usage-ring circle:last-child {
+  stroke: #71efbe;
+  transition: stroke-dasharray 0.45s;
+}
+.posting-meter:last-of-type circle:last-child {
+  stroke: #ffd078;
+}
+.usage-ring strong {
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.usage-ring strong span {
+  font-size: 12px;
+  color: #d5f5ee;
+  font-weight: 400;
+}
+.publisher-page .bill-account {
+  padding: 20px;
+  gap: 10px;
+}
+.publisher-page .bill-account h2 {
+  font-size: 17px;
+}
+.publisher-page .bill-avatar {
+  width: 46px;
+  height: 46px;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 16px;
+}
+.publisher-page .bill-account .row {
+  justify-content: start;
+  gap: 8px;
+}
+.publisher-page .bill-account button.plain {
+  font-size: 12px;
+  padding: 6px;
+}
+.publisher-page .dash-stats {
+  gap: 18px;
+}
+.publisher-page .dash-stats .bill-card {
+  padding: 18px 22px;
+  gap: 14px;
+}
+.publisher-page .dash-stats strong {
+  font-size: 25px;
+}
+.publisher-page .dash-stats .bill-icon {
+  height: 44px;
+  width: 44px;
+  border-radius: var(--corner);
+}
+.publisher-page .dash-stats svg {
+  width: 21px;
+  height: 21px;
+}
+.publisher-page :is(.dash-posts, .dash-shops) {
+  gap: 14px;
+  margin-top: 8px;
+}
+.publisher-page :is(.dash-posts, .dash-shops) h2 {
+  font-size: 21px;
+}
+.publisher-page .dash-shops .bill-card {
+  justify-content: flex-start;
+  padding: 16px 20px;
+  gap: 12px;
+  font-weight: 500;
+  font-size: 14px;
+}
+.publisher-page .dash-shops .line > svg {
+  color: var(--accent);
+}
+.publisher-page .dash-post {
+  padding: 18px;
+}
+.publisher-page .dash-photo {
+  border-radius: var(--corner);
+}
+.publisher-page .dash-info h3 {
+  font-size: 16px;
+}
+.publisher-page :is(.dash-labels, .dash-meta, .dash-activity) {
+  font-size: 12px;
+}
+.publisher-page .dash-actions :is(button, .btn) {
+  min-height: 38px;
+}
+.publisher-page .dash-actions button[aria-label^="Archive"]:hover {
+  background: light-dark(#fff1ef, #482928);
+  border-color: #df847d;
+  color: light-dark(#9d261c, #ffb9ae);
+}
+.publisher-page .post-state,
+.admin-page .admin-badge {
+  border-radius: var(--corner);
+  padding: 4px 10px;
+  font-size: 11px;
+}
+.publisher-page .post-state[data-state="scheduled"] {
+  color: light-dark(#315cb3, #b7d4ff);
+  background: light-dark(#e6f0ff, #273c62);
+}
+body .invoice-search {
+  border-radius: var(--corner);
+  background: var(--paper);
+}
+body .invoice-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+body .invoice-search input:focus {
+  box-shadow: none;
+}
+body dialog:not(.photo-viewer)::backdrop {
+  background: #051e24a6;
+  backdrop-filter: blur(5px);
+}
+body dialog.bill-modal h2 {
+  font-size: 20px;
+}
+.publisher-page .compose-section {
+  gap: 18px;
+  padding: clamp(18px, 2vw, 28px);
+}
+.publisher-page .compose-section h2 {
+  font-size: 18px;
+  gap: 12px;
+}
+.publisher-page .compose-section h2 svg.lucide {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: var(--corner);
+  background: var(--tint);
+}
+.publisher-page .compose-section label {
+  gap: 7px;
+  font-size: 13px;
+}
+.publisher-page .compose-section small {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.publisher-page
+  .compose-section
+  :is(
+    input:not([type="file"], [type="checkbox"], [type="radio"]),
+    select,
+    textarea
+  ) {
+  min-height: 44px;
+  padding: 10px 12px;
+}
+.publisher-page .compose-section textarea {
+  min-height: 112px;
+}
+.publisher-page .compose-upload {
+  padding: 26px 12px;
+  border: 1px dashed var(--accent);
+  transition: background 0.2s;
+}
+.publisher-page .compose-upload b {
+  font-size: 14px;
+}
+.publisher-page .compose-cover {
+  border-radius: var(--corner);
+}
+.admin-page .admin-menu {
+  padding: 10px;
+}
+.admin-page .admin-menu button[aria-pressed="true"] {
+  box-shadow: none;
+  font-weight: 600;
+}
+.admin-page .admin-record {
+  padding-block: 17px 3px;
+}
+.admin-page .admin-record h3 {
+  font-size: 15px;
+}
+.admin-page .admin-content h2 {
+  font-size: 20px;
+}
+.admin-page .admin-metrics button {
+  transition: background 0.2s;
+}
+.admin-page .admin-metrics button:last-child svg {
+  color: #ffcf75;
+}
+.admin-page .admin-metrics button strong {
+  font-size: 28px;
+}
+.admin-page .admin-metrics button:hover svg:last-child {
+  transform: translate(2px, -2px);
+}
+@media (min-width: 761px) {
+  .admin-page .admin-menu button {
+    font-size: 13px;
+    min-height: 43px;
+  }
+  .admin-page .admin-panel {
+    padding: 24px;
+  }
+  .admin-page .admin-metrics {
+    padding: 22px 10px;
+  }
+  .admin-page .admin-metrics button span {
+    font-size: 14px;
+  }
+  .admin-page .admin-layout {
+    grid-template-columns: 210px 1fr;
+    gap: 22px;
+  }
+}
+@media (max-width: 1080px) {
+  .usage-ring {
+    width: 66px;
+  }
+  .usage-ring strong {
+    font-size: 17px;
+  }
+  .posting-meter {
+    gap: 10px;
+  }
+  .publisher-page .bill-summary {
+    padding: 18px;
+    gap: 14px;
+  }
+}
+@media (min-width: 761px) and (max-width: 970px) {
+  .posting-meter {
+    align-items: start;
+    flex-direction: column;
+  }
+  .admin-page .admin-metrics button {
+    padding-inline: 10px;
+  }
+  .admin-page .admin-metrics button span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .publisher-page.wrap,
+  .admin-page.wrap {
+    padding-top: 22px;
+    gap: 15px;
+  }
+  .publisher-page .bill-overview {
+    gap: 12px;
+  }
+  .publisher-page .dash-stats {
+    gap: 8px;
+  }
+  .publisher-page .dash-stats .bill-card {
+    padding: 12px;
+    gap: 8px;
+  }
+  .publisher-page .dash-stats strong {
+    font-size: 21px;
+  }
+  .publisher-page .dash-stats .bill-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--corner);
+  }
+  .publisher-page .dash-stats svg {
+    width: 16px;
+    height: 16px;
+  }
+  .publisher-page .dash-post {
+    padding: 14px;
+  }
+  .publisher-page .bill-account {
+    padding: 16px;
+    gap: 6px;
+  }
+  .publisher-page .bill-account .row {
+    justify-content: space-between;
+  }
+  .publisher-page .bill-account button.plain {
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+  .admin-page .admin-metrics button strong {
+    font-size: 22px;
+  }
+  .admin-page .admin-menu {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 6px;
+  }
+  .admin-page .admin-menu button {
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    font-size: 11px;
+    min-height: 54px;
+  }
+  .admin-page .admin-menu button svg.lucide {
+    display: block;
+  }
+  .admin-page .admin-menu button span {
+    position: absolute;
+    top: 1px;
+    right: 4px;
+    font-size: 9px;
+    padding: 0 4px;
+  }
+  .admin-page .admin-menu button span:empty {
+    display: none;
+  }
+}
+@media (max-width: 570px) {
+  .posting-meter {
+    flex-direction: column;
+    align-items: start;
+  }
+  .posting-meter h3 {
+    font-size: 13px;
+  }
+  .posting-meter small {
+    font-size: 11px;
+  }
+  .posting-title span {
+    font-size: 11px;
+  }
+  .publisher-page .dash-stats .bill-card {
+    padding: 11px 8px;
+    border-radius: var(--corner);
+  }
+  .publisher-page .dash-meta {
+    font-size: 11px;
+  }
+  .publisher-page .dash-actions button,
+  .publisher-page .dash-actions .btn {
+    font-size: 11px;
+  }
+  .publisher-page .bill-heading .actions button {
+    min-height: 40px;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .publisher-page .compose-section {
+    gap: 14px;
+    padding: 16px;
+  }
+  .admin-page .admin-menu button {
+    font-size: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .admin-page .admin-menu {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .publisher-page .bill-summary {
+    padding: 15px;
+  }
+  .posting-meter h3 {
+    font-size: 12px;
+  }
+  .publisher-page .dash-stats small {
+    font-size: 10px;
+  }
+}

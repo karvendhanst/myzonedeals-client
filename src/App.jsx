@@ -1,3 +1,5 @@
+import { categories, categoryColor } from "./categories";
+import About from "./pages/About";
 import Brand from "./Brand";
 import { lazy, Suspense, useState, useEffect } from "react";
 import {
@@ -19,36 +21,20 @@ import {
   Plus,
   LogOut,
   Search,
-  MapPin,
-  ArrowUpRight,
-  Tag,
-  House,
-  CalendarDays,
-  ShoppingBag,
-  Wrench,
-  BriefcaseBusiness,
-  Car,
-  Gift,
   Compass,
+  Map as MapIcon,
+  ArrowRight,
+  LocateFixed,
 } from "lucide-react";
 import { api, cache, dashboard, useData, locate } from "./api/client";
 import { Footer, HomeSections, PublicPage } from "./pages/PublicPages";
 import "./styles/public.css";
+import ListingSummary from "./pages/ListingSummary";
 import Neighbourhood from "./pages/Neighbourhood";
 import DealerPortal from "./pages/DealerPortal";
 import Workspace from "./pages/Workspace";
 
 const Explore = lazy(() => import("./pages/Explore"));
-const categories = [
-  ["Offers", Tag],
-  ["Rentals", House],
-  ["Events", CalendarDays],
-  ["Buy & Sell", ShoppingBag],
-  ["Services", Wrench],
-  ["Jobs", BriefcaseBusiness],
-  ["Vehicles", Car],
-  ["Giveaways", Gift],
-];
 const auth = [
   "login",
   "signup",
@@ -56,95 +42,123 @@ const auth = [
   "forgot-password",
   "reset-password",
 ];
+function FreshListings() {
+  const { data } = useData("/listings/map", { staleTime: 60000 });
+  if (!data?.items?.length) return null;
+  return (
+    <section className="fresh">
+      <div className="row">
+        <h2>Latest listings</h2>
+        <Link className="line" to="/explore">
+          Open map <MapIcon />
+        </Link>
+      </div>
+      <div className="fresh-list">
+        {data.items.slice(0, 6).map((item) => (
+          <Link key={item._id} className="result" to={"/listing/" + item._id}>
+            <ListingSummary item={item} />
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
 function Home({ user }) {
   const nav = useNavigate(),
+    [locating, setLocating] = useState(false),
     [error, setError] = useState("");
   return (
-    <main className="wrap">
-      <section className="hero panel">
+    <main className="wrap landing">
+      <section className="hero">
         <div className="stack">
           <div className="eyebrow">
-            <Compass /> YOUR LOCAL MARKETPLACE
+            <Compass /> Local marketplace
           </div>
           <h1>
-            Discover what’s happening
+            Discover more
             <br />
-            <em>around you.</em>
+            <em>right next door.</em>
           </h1>
           <p>
-            Find local offers, homes, events and everyday services. Explore your
-            neighbourhood without signing in.
+            Find offers, homes, events and services in your neighbourhood.
+            Browse the map for free.
           </p>
           <form
             className="search"
             onSubmit={(e) => {
               e.preventDefault();
-              nav("/explore?q=" + encodeURIComponent(e.target.q.value));
+              const q = e.currentTarget.elements.q.value.trim();
+              nav(q ? "/explore?q=" + encodeURIComponent(q) : "/explore");
             }}
           >
             <Search />
             <input
               name="q"
-              placeholder="Search area, shop or listing"
+              type="search"
+              placeholder="Search an area, shop or listing"
               aria-label="Search listings"
             />
             <button className="primary">
-              Explore <ArrowUpRight />
+              Search <ArrowRight />
             </button>
           </form>
-          <button
-            className="plain"
-            onClick={() =>
-              locate((p) => nav("/explore?" + new URLSearchParams(p)), setError)
-            }
-          >
-            <MapPin /> Use my current location
-          </button>
-          {error && <small>{error}</small>}
-        </div>
-        <Neighbourhood categories={categories} />
-      </section>
-      <div className="row">
-        <h2>Explore categories</h2>
-        <Link to="/explore">View all →</Link>
-      </div>
-      <div className="categories categoryCards">
-        {categories.map((entry, i) => {
-          const [name, Icon] = entry;
-          return (
-            <Link
-              key={name}
-              to={"/explore?category=" + encodeURIComponent(name)}
+          <div className="hero-actions">
+            <button
+              className="plain"
+              disabled={locating}
+              onClick={() => {
+                setError("");
+                setLocating(true);
+                locate(
+                  (p) => nav("/explore?" + new URLSearchParams(p)),
+                  (message) => {
+                    setLocating(false);
+                    setError(message);
+                  },
+                );
+              }}
             >
-              <Icon style={{ color: "var(--c" + i + ")" }} />
-              <span>
-                {name}
-                <small>
-                  {
-                    [
-                      "Local discounts",
-                      "Homes and rooms",
-                      "Things to do",
-                      "Pre-owned goods",
-                      "Local experts",
-                      "Open positions",
-                      "Cars and bikes",
-                      "Free items",
-                    ][i]
-                  }
-                </small>
-              </span>
-              <ArrowUpRight />
+              <LocateFixed />
+              {locating ? "Locating…" : "Use my location"}
+            </button>
+            <Link className="line" to="/explore">
+              <MapIcon /> Browse map
             </Link>
-          );
-        })}
-      </div>
+          </div>
+          {error && <small role="alert">{error}</small>}
+        </div>
+        <Neighbourhood />
+      </section>
+      <section className="browse">
+        <div className="row">
+          <h2>Browse by category</h2>
+          <Link className="line" to="/explore">
+            View all <ArrowRight />
+          </Link>
+        </div>
+        <div className="categories categoryCards">
+          {categories.map((entry) => {
+            const [name, Icon] = entry;
+            return (
+              <Link
+                key={name}
+                to={"/explore?category=" + encodeURIComponent(name)}
+                style={{ "--category": categoryColor(name) }}
+              >
+                <Icon />
+                {name}
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+      <FreshListings />
       <HomeSections user={user} />
     </main>
   );
 }
 export default function App() {
-  const { pathname } = useLocation(),
+  const { pathname, key } = useLocation(),
     nav = useNavigate(),
     mode = pathname.slice(1),
     isAuth = auth.includes(mode);
@@ -169,7 +183,23 @@ export default function App() {
             .pop()
             .replace(/-/g, " ")
             .replace(/^./, (v) => v.toUpperCase()) + " | MyZoneDeals";
-  }, [pathname]);
+  }, [pathname, key]);
+  useEffect(() => {
+    if (!menu) return;
+    const dismiss = (e) => {
+      if (
+        e.key === "Escape" ||
+        (e.type === "pointerdown" && !e.target.closest("header"))
+      )
+        setMenu(false);
+    };
+    document.addEventListener("keydown", dismiss);
+    document.addEventListener("pointerdown", dismiss);
+    return () => {
+      document.removeEventListener("keydown", dismiss);
+      document.removeEventListener("pointerdown", dismiss);
+    };
+  }, [menu]);
   const home = user ? dashboard(user) : "/login";
   async function logout() {
     try {
@@ -188,8 +218,9 @@ export default function App() {
           <Brand theme={theme} onClick={() => setMenu(false)} />
           {!isAuth && (
             <nav className={menu ? "open" : ""} onClick={() => setMenu(false)}>
-              <NavLink to="/explore">Explore</NavLink>
-              <NavLink to="/blog">Blog</NavLink>
+              <NavLink to="/explore">Explore map</NavLink>
+              <NavLink to="/blog">Local guides</NavLink>
+              <NavLink to="/about">About</NavLink>
               {user && <NavLink to={home}>Dashboard</NavLink>}
               {user ? (
                 <button className="plain" onClick={logout}>
@@ -222,9 +253,24 @@ export default function App() {
             </Link>
           ) : (
             <>
-              <Link className="btn primary" to={user ? home : "/signup"}>
-                <Plus />
-                Post
+              <Link
+                className="btn primary"
+                onClick={() => setMenu(false)}
+                to={user ? home : "/signup"}
+                state={
+                  user && user.role !== "superadmin" ? { compose: true } : null
+                }
+              >
+                {user?.role === "superadmin" ? (
+                  "Admin"
+                ) : (
+                  <>
+                    <Plus />
+                    <span>
+                      Post<span className="post-extra"> for free</span>
+                    </span>
+                  </>
+                )}
               </Link>
               <button
                 className="plain burger"
@@ -241,6 +287,7 @@ export default function App() {
       <Suspense fallback={<p className="wrap">Loading…</p>}>
         <Routes>
           <Route path="/" element={<Home user={user} />} />
+          <Route path="/about" element={<About user={user} />} />
           {auth.map((m) => (
             <Route
               key={m}
@@ -272,7 +319,6 @@ export default function App() {
             "/refund-policy",
             "/privacy",
             "/privacy-policy",
-            "/about",
             "/contact",
             "/blog",
             "/blog/:slug",

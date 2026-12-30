@@ -1,6 +1,6 @@
 import Dashboard from "./Dashboard";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import Admin from "./Admin";
 import { api, cache, useData } from "../api/client";
@@ -10,7 +10,21 @@ export default function Workspace({ user, theme }) {
   const { data, error, refetch, isFetching } = useData(
     admin ? "/admin" : "/publisher/dashboard",
   );
-  const [tab, set] = useState("Overview");
+  const { state, key } = useLocation();
+  const [view, changeView] = useState(null);
+  const tab =
+    view?.key === key
+      ? view.tab
+      : state?.compose
+        ? business
+          ? data?.shops?.some((s) => s.status !== "rejected")
+            ? "Create offer"
+            : "Register shop"
+          : "Create listing"
+        : "Overview";
+  function set(next) {
+    changeView({ key, tab: next });
+  }
   const mutation = useMutation({
     mutationFn: ([path, body]) => api(path, body),
     onSuccess: async () => {

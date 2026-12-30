@@ -1,10 +1,10 @@
 // Use the unstyled roadmap without a cloud map ID so these rules apply locally.
 function placeMap(dark) {
-  const land = dark ? "#172538" : "#f3f5f7";
-  const ink = dark ? "#e2ebf6" : "#34455a";
-  const road = dark ? "#2b3d54" : "#ffffff";
-  const major = dark ? "#435b73" : "#c9d5e1";
-  const water = dark ? "#113c52" : "#b8deee";
+  const land = dark ? "#14282d" : "#e9f2ed";
+  const ink = dark ? "#e2ebf6" : "#264f50";
+  const road = dark ? "#274247" : "#ffffff";
+  const major = dark ? "#3c5a60" : "#f2dcaf";
+  const water = dark ? "#124a5b" : "#abdfe5";
   return [
     { elementType: "geometry", stylers: [{ color: land }] },
     { elementType: "labels", stylers: [{ visibility: "off" }] },
