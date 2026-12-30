@@ -207,6 +207,7 @@ button:disabled {
 }
 /* Keep field focus inside the existing border, including grouped searches. */
 :is(input, textarea, .dropdown-trigger):not(
+    .search input,
     [type="checkbox"],
     [type="radio"],
     [type="file"]
