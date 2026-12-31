@@ -335,7 +335,13 @@ export default function Analytics({ data, business, postStatus }) {
           ].map(([label, value]) => (
             <div key={label}>
               <span>{label}</span>
-              <strong>{value}</strong>
+              {value === "—" ? (
+                <span className="summary-empty" aria-label="Unavailable">
+                  -
+                </span>
+              ) : (
+                <strong>{value}</strong>
+              )}
             </div>
           ))}
         </div>
