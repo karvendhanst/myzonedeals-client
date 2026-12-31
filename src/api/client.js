@@ -1,5 +1,5 @@
 import { QueryClient, useQuery } from "@tanstack/react-query";
-import { prepareShopPhoto } from "./shopPhoto";
+import { preparePhotos } from "./uploadPhotos";
 const root = import.meta.env.DEV
   ? ""
   : (import.meta.env.VITE_MZDSERVER_BASE_URL || "")
@@ -14,10 +14,11 @@ export const cache = new QueryClient({
 });
 export async function api(path, body, signal) {
   const file = body instanceof FormData;
-  const creatingShop = file && path === "/shops";
-  if (creatingShop) {
-    const photo = body.get("shopImage");
-    if (photo) body.set("shopImage", await prepareShopPhoto(photo));
+  const upload = file && (path === "/shops" || path === "/publisher/listings");
+  if (upload) {
+    await preparePhotos(body, path === "/shops" ? "shopImage" : "images");
+    if ((await new Response(body).blob()).size > 1000000)
+      throw Error("Upload too large. Shorten the text or remove a photo.");
     signal ??= AbortSignal.timeout(60000);
   }
   const res = await fetch(base + path, {
@@ -32,16 +33,18 @@ export async function api(path, body, signal) {
       : {},
     body: file ? body : JSON.stringify(body),
   }).catch((error) => {
-    if (creatingShop && error.name === "TimeoutError")
+    if (upload && error.name === "TimeoutError")
       throw Error(
         "The request timed out. Check your dashboard before retrying.",
       );
+    if (upload && error instanceof TypeError)
+      throw Error(
+        "Upload interrupted. Check your connection and dashboard before retrying with smaller photos.",
+      );
     throw error;
   });
-  if (creatingShop && res.status === 413)
-    throw Error(
-      "Shop photo too large. Choose a smaller photo or remove it and retry.",
-    );
+  if (upload && res.status === 413)
+    throw Error("Upload too large. Try smaller or fewer photos.");
   const result = await res.json().catch(() => null);
   if (!result) throw Error("Service unavailable. Please retry.");
   if (!res.ok) {
