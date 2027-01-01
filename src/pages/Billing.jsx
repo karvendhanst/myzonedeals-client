@@ -1,3 +1,4 @@
+import LimitedField from "../LimitedField";
 import { useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
@@ -27,12 +28,18 @@ export function ProfileForm({ user, send, busy }) {
       <p>{user.email}</p>
       <label>
         Full name
-        <input name="name" defaultValue={user.name} required maxLength="80" />
+        <LimitedField
+          name="name"
+          defaultValue={user.name}
+          required
+          maxLength="80"
+        />
       </label>
       <label>
         Phone
-        <input
+        <LimitedField
           name="phone"
+          maxLength={10}
           defaultValue={user.phone}
           inputMode="numeric"
           pattern="[0-9]{10}"

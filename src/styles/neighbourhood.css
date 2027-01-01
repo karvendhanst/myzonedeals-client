@@ -76,31 +76,40 @@
   font-size: var(--text-body);
   background: transparent;
 }
-.hero .search .primary {
+.hero .search button {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: transparent;
+  font-weight: 600;
   padding-inline: 20px;
   min-height: 46px;
+}
+.hero .search button:hover {
+  border-color: var(--accent);
 }
 .hero-actions {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
   flex-wrap: wrap;
+  width: min(100%, 500px);
 }
-.hero-actions :is(.plain, a.line) {
-  font-size: var(--text-label);
-  min-height: 36px;
-  padding: 0;
-  gap: 7px;
+.hero-actions .btn {
+  min-height: 52px;
+  padding-inline: 22px;
+  gap: 10px;
+  font-size: var(--text-body);
+}
+.hero-actions .btn svg {
+  width: 20px;
+  height: 20px;
+}
+.hero-actions .plain {
+  min-height: 44px;
+  padding-inline: 0;
   color: light-dark(#006652, #9ef0d6);
 }
-.hero-actions a.line:before {
-  content: "";
-  height: 15px;
-  border-left: 1px solid currentColor;
-  opacity: 0.3;
-  margin-right: 13px;
-}
-.hero-actions :is(.plain, a.line):hover {
+.hero-actions .plain:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
   background: none;
@@ -227,7 +236,7 @@
   .hero .search input {
     font-size: var(--text-label);
   }
-  .hero .search .primary {
+  .hero .search button {
     padding-inline: 13px;
   }
   .street-link {
@@ -275,12 +284,6 @@
     gap: 13px;
     justify-content: center;
   }
-  .hero-actions :is(.plain, a.line) {
-    font-size: var(--text-label);
-  }
-  .hero-actions a.line:before {
-    margin-right: 6px;
-  }
 }
 @media (max-width: 540px) {
   .hero .stack {
@@ -298,15 +301,18 @@
     padding: 5px 5px 5px 10px;
     border-radius: var(--corner);
   }
-  .hero .search .primary {
+  .hero .search button {
     min-height: 42px;
     padding-inline: 12px;
   }
   .hero .search input::placeholder {
     font-size: var(--text-caption);
   }
-  .hero .search .primary svg {
-    display: none;
+  .hero-actions {
+    gap: 4px;
+  }
+  .hero-actions .btn {
+    width: 100%;
   }
   .street-link {
     font-size: var(--text-micro);
@@ -327,13 +333,6 @@
 @media (max-width: 375px) {
   .hero .search > svg {
     display: none;
-  }
-  .hero-actions {
-    gap: 5px;
-  }
-  .hero-actions :is(.plain, a.line) {
-    font-size: var(--text-caption);
-    gap: 4px;
   }
   .hero h1 {
     font-size: 7.8vw;

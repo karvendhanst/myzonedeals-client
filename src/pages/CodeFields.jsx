@@ -2,11 +2,18 @@ import { useRef, useState } from "react";
 export default function CodeFields({ authenticator }) {
   const inputs = useRef([]);
   const [digits, setDigits] = useState(Array(6).fill(""));
+  const [error, setError] = useState("");
   function focus(i) {
     inputs.current[Math.min(5, Math.max(0, i))]?.select();
   }
   function enter(index, raw) {
-    const numbers = raw.replace(/\D/g, "").slice(0, 6);
+    const numbers = raw.replace(/\D/g, "");
+    const start = numbers.length === 6 ? 0 : index;
+    if (start + numbers.length > 6) {
+      setError("Enter a six-digit code. Extra digits were rejected.");
+      return;
+    }
+    setError("");
     if (raw && !numbers) return;
     const next = [...digits];
     if (!numbers) {
@@ -14,9 +21,7 @@ export default function CodeFields({ authenticator }) {
       setDigits(next);
       return;
     }
-    const start = numbers.length === 6 ? 0 : index;
-    for (let i = 0; i < numbers.length && i + start < 6; i++)
-      next[start + i] = numbers[i];
+    for (let i = 0; i < numbers.length; i++) next[start + i] = numbers[i];
     setDigits(next);
     focus(start + numbers.length);
   }
@@ -58,6 +63,7 @@ export default function CodeFields({ authenticator }) {
           />
         ))}
       </div>
+      {error && <small role="alert">{error}</small>}
       <input
         type="hidden"
         name={authenticator ? "code" : "otp"}

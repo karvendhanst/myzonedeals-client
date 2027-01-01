@@ -1,3 +1,4 @@
+import LimitedField from "../LimitedField";
 import Dropdown from "../Dropdown";
 import Brand from "../Brand";
 import { useState } from "react";
@@ -390,7 +391,7 @@ function Contact() {
         <form className="panel stack" onSubmit={submit}>
           <label>
             Reply email
-            <input
+            <LimitedField
               name="email"
               type="email"
               autoComplete="email"
@@ -423,7 +424,8 @@ function Contact() {
           </label>
           <label>
             Message
-            <textarea
+            <LimitedField
+              as="textarea"
               name="message"
               required
               rows="6"

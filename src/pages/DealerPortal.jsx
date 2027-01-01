@@ -1,3 +1,4 @@
+import LimitedField from "../LimitedField";
 import icon from "../assets/myzonedeals-icon.svg";
 import { Street } from "./Neighbourhood";
 import CodeFields from "./CodeFields";
@@ -58,6 +59,10 @@ export default function DealerPortal({ mode }) {
     }
   }, [wait]);
   const [heading, sub, action] = modes[mode];
+  const passwordError =
+    !login && new TextEncoder().encode(pass).length > 72
+      ? "Password exceeds 72 bytes. Shorten it to continue."
+      : "";
   async function request(route, data) {
     if (busy) return;
     setBusy(true);
@@ -198,7 +203,7 @@ export default function DealerPortal({ mode }) {
             {signup && (
               <label>
                 Full name
-                <input
+                <LimitedField
                   name="name"
                   required
                   maxLength="80"
@@ -209,9 +214,10 @@ export default function DealerPortal({ mode }) {
             {!(reset || verify) || !saved ? (
               <label>
                 Email address
-                <input
+                <LimitedField
                   name="email"
                   type="email"
+                  maxLength={254}
                   placeholder="you@example.com"
                   autoComplete="email"
                   required
@@ -245,7 +251,8 @@ export default function DealerPortal({ mode }) {
                     {show ? <EyeOff /> : <Eye />}
                   </button>
                 </span>
-                {!login && (
+                {passwordError && <small role="alert">{passwordError}</small>}
+                {!login && !passwordError && (
                   <small>
                     {pass.length < 10
                       ? "Use at least 10 characters"
@@ -278,7 +285,7 @@ export default function DealerPortal({ mode }) {
               )}
             </div>
           )}
-          <button className="primary" disabled={busy}>
+          <button className="primary" disabled={busy || !!passwordError}>
             {busy ? "Please wait…" : action}
             <ArrowRight />
           </button>

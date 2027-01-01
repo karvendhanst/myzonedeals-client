@@ -1,3 +1,4 @@
+import LimitedField from "../LimitedField";
 import Dropdown from "../Dropdown";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
@@ -95,12 +96,12 @@ function ShopAddress({ values }) {
       {manual && (
         <label>
           City or town name
-          <input required name="town" maxLength={100} />
+          <LimitedField required name="town" maxLength={100} />
         </label>
       )}
       <label>
         Postal code
-        <input
+        <LimitedField
           name="pincode"
           required
           maxLength={country?.code === "IN" ? 6 : 16}
@@ -425,7 +426,7 @@ export default function Compose({
                     </label>
                     <label>
                       Area and city
-                      <input
+                      <LimitedField
                         name="area"
                         maxLength={180}
                         required
@@ -445,7 +446,7 @@ export default function Compose({
               )}
               <label>
                 Title
-                <input
+                <LimitedField
                   name="title"
                   required
                   maxLength={120}
@@ -487,7 +488,8 @@ export default function Compose({
                     {values.description?.length || 0} / 1500
                   </small>
                 </span>
-                <textarea
+                <LimitedField
+                  as="textarea"
                   name="description"
                   required
                   maxLength={1500}
@@ -608,7 +610,7 @@ function Contact() {
   return (
     <label>
       Public contact number
-      <input
+      <LimitedField
         name="contact"
         required
         type="tel"

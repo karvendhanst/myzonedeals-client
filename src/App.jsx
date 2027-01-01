@@ -58,29 +58,13 @@ function Home({ user }) {
             <em>right next door.</em>
           </h1>
           <p>
-            Find offers, homes, events and services in your neighbourhood.
-            Browse the map for free.
+            Find local offers, homes, events and services on the map. No sign-in needed.
           </p>
-          <form
-            className="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const q = e.currentTarget.elements.q.value.trim();
-              nav(q ? "/explore?q=" + encodeURIComponent(q) : "/explore");
-            }}
-          >
-            <Search />
-            <input
-              name="q"
-              type="search"
-              placeholder="Search an area, shop or listing"
-              aria-label="Search listings"
-            />
-            <button className="primary">
-              Search <ArrowRight />
-            </button>
-          </form>
           <div className="hero-actions">
+            <Link className="btn primary" to="/explore">
+              <MapIcon aria-hidden="true" /> Explore map
+              <ArrowRight aria-hidden="true" />
+            </Link>
             <button
               className="plain"
               disabled={locating}
@@ -99,11 +83,25 @@ function Home({ user }) {
               <LocateFixed />
               {locating ? "Locating…" : "Use my location"}
             </button>
-            <Link className="line" to="/explore">
-              <MapIcon /> Browse map
-            </Link>
           </div>
           {error && <small role="alert">{error}</small>}
+          <form
+            className="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const q = e.currentTarget.elements.q.value.trim();
+              nav(q ? "/explore?q=" + encodeURIComponent(q) : "/explore");
+            }}
+          >
+            <Search />
+            <input
+              name="q"
+              type="search"
+              placeholder="Search an area, shop or listing"
+              aria-label="Search listings"
+            />
+            <button type="submit">Search</button>
+          </form>
         </div>
         <Neighbourhood />
       </section>

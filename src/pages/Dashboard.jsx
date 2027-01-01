@@ -1,3 +1,4 @@
+import LimitedField from "../LimitedField";
 import Analytics from "./Analytics";
 import Dropdown from "../Dropdown";
 import { lazy, Suspense, useState } from "react";
@@ -29,7 +30,12 @@ function EditLocation({ post, theme }) {
     <>
       <label>
         Area and city
-        <input name="area" required maxLength={180} defaultValue={post.area} />
+        <LimitedField
+          name="area"
+          required
+          maxLength={180}
+          defaultValue={post.area}
+        />
       </label>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? "Discard pin change" : "Change map pin"}
@@ -63,16 +69,39 @@ function EditPost({ p, send, theme, busy, close }) {
     >
       <label>
         Title
-        <input required name="title" defaultValue={p.title} />
+        <LimitedField
+          required
+          name="title"
+          maxLength={120}
+          defaultValue={p.title}
+        />
       </label>
       <label>
         Description
-        <textarea name="description" defaultValue={p.description} />
+        <LimitedField
+          as="textarea"
+          name="description"
+          maxLength={1500}
+          defaultValue={p.description}
+        />
       </label>
-      <label>
-        Price
-        <input name="price" type="number" defaultValue={p.price} />
-      </label>
+      <div className="compose-pair">
+        {p.shop && (
+          <label>
+            Original price (₹, optional)
+            <input
+              name="original"
+              type="number"
+              min="0"
+              defaultValue={p.original ?? ""}
+            />
+          </label>
+        )}
+        <label>
+          {p.shop ? "Offer price" : "Price"} (₹, optional)
+          <input name="price" type="number" min="0" defaultValue={p.price} />
+        </label>
+      </div>
       <div className="compose-pair">
         <label>
           Start (IST)
