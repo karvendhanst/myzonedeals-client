@@ -1,9 +1,8 @@
 import { categories, categoryColor } from "../categories";
 import { useState } from "react";
 import { MapPin, ArrowUpRight } from "lucide-react";
-import { listingPrice } from "../api/client";
+import ListingPrice from "./ListingPrice";
 export default function ListingSummary({ item, showArrow = true }) {
-  const price = listingPrice(item.price);
   const photo = item.images?.[0];
   const [failed, setFailed] = useState(null);
   const Symbol =
@@ -34,7 +33,7 @@ export default function ListingSummary({ item, showArrow = true }) {
             {item.area}
           </span>
         )}
-        {price && <span className="listing-price">{price}</span>}
+        <ListingPrice price={item.price} original={item.original} />
       </div>
       {showArrow && <ArrowUpRight className="listing-arrow" />}
     </>

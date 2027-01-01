@@ -1,4 +1,5 @@
 import Dropdown from "../Dropdown";
+import Description from "../Description";
 import { createElement, useState } from "react";
 import {
   ArrowUpRight,
@@ -208,7 +209,7 @@ function Record({ record, open, run }) {
           </h3>
           <small>{[p.category, p.area].filter(Boolean).join(" · ")}</small>
         </div>
-        <p>{p.description}</p>
+        <Description text={p.description} compact />
         {p.reason && <small>Reason: {p.reason}</small>}
         {!!p.images?.length && (
           <div className="admin-photos">

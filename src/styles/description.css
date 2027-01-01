@@ -1,0 +1,85 @@
+﻿.description-text,
+.description-field .ProseMirror {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.description-text strong,
+.description-field .ProseMirror strong {
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: normal;
+  color: var(--ink);
+}
+.detail-about .description-text {
+  display: grid;
+  gap: 12px;
+}
+.detail-about .description-text p {
+  color: inherit;
+}
+.description-text ul {
+  margin: 0;
+  padding-inline-start: 1.3em;
+  display: grid;
+  gap: 5px;
+}
+.description-text li::marker {
+  color: var(--accent);
+}
+.description-field {
+  display: grid;
+  gap: 6px;
+  font-size: var(--text-label);
+}
+.description-field > .row {
+  font-weight: 500;
+}
+.description-box {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--corner);
+}
+.description-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.description-tools {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.description-tools button {
+  min-height: 34px;
+  width: 36px;
+  padding: 4px;
+  border-color: transparent;
+}
+.description-field .ProseMirror {
+  padding: 10px 12px;
+  min-height: 180px;
+  max-height: max(280px, 55vh);
+  overflow: auto;
+  resize: vertical;
+  outline: none;
+  font-size: var(--text-body);
+}
+.description-field .ProseMirror p {
+  color: inherit;
+}
+.publisher-page .description-box .description-value {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  opacity: 0;
+  pointer-events: none;
+  padding: 0;
+  border: 0;
+}
+@media (max-width: 720px) {
+  .description-field .ProseMirror {
+    font-size: var(--text-touch-input);
+  }
+}

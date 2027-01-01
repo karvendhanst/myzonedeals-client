@@ -1,4 +1,6 @@
 import LimitedField from "../LimitedField";
+import Description from "../Description";
+import DescriptionField from "../DescriptionField";
 import Dropdown from "../Dropdown";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
@@ -11,9 +13,10 @@ import {
   Store,
   X,
 } from "lucide-react";
-import { listingPrice, useData } from "../api/client";
+import { useData } from "../api/client";
+import ListingPrice from "./ListingPrice";
 import "../styles/compose.css";
-function Fields({ names }) {
+function Fields({ names, defaults }) {
   return names.map(([name, label, type = "text", optional = false]) => (
     <label key={name}>
       {label}
@@ -21,6 +24,7 @@ function Fields({ names }) {
         type={type}
         required={!optional}
         name={name}
+        defaultValue={defaults?.[name]}
         min={type === "number" ? 0 : undefined}
         pattern={type === "tel" ? "[0-9]{10}" : undefined}
       />
@@ -46,7 +50,7 @@ function ShopAddress({ values }) {
     <>
       <label>
         Country
-        <Dropdown name="country" required defaultValue="">
+        <Dropdown name="country" required value={values.country || ""}>
           <option value="">
             {countries.isPending ? "Loading countries..." : "Select country"}
           </option>
@@ -62,7 +66,7 @@ function ShopAddress({ values }) {
           required
           disabled={!country || states.isFetching}
           key={values.country}
-          defaultValue=""
+          value={values.state || ""}
         >
           <option value="">
             {states.isFetching ? "Loading states..." : "Select state or region"}
@@ -73,6 +77,11 @@ function ShopAddress({ values }) {
           {country && states.data?.length === 0 && (
             <option value={country.name}>No listed subdivision</option>
           )}
+          {values.state &&
+            values.state !== country?.name &&
+            !states.data?.some((s) => s.name === values.state) && (
+              <option>{values.state}</option>
+            )}
         </Dropdown>
       </label>
       <label>
@@ -82,7 +91,7 @@ function ShopAddress({ values }) {
           required
           disabled={!values.state || cities.isFetching}
           key={values.country + "-" + values.state}
-          defaultValue=""
+          value={values.city || ""}
         >
           <option value="">
             {cities.isFetching ? "Loading cities..." : "Select city"}
@@ -90,6 +99,9 @@ function ShopAddress({ values }) {
           {cities.data?.map((city) => (
             <option key={city}>{city}</option>
           ))}
+          {values.city && !manual && !cities.data?.includes(values.city) && (
+            <option>{values.city}</option>
+          )}
           {values.state && <option value="__other">Other city or town</option>}
         </Dropdown>
       </label>
@@ -103,6 +115,7 @@ function ShopAddress({ values }) {
         Postal code
         <LimitedField
           name="pincode"
+          defaultValue={values.pincode}
           required
           maxLength={country?.code === "IN" ? 6 : 16}
           pattern={country?.code === "IN" ? "[0-9]{6}" : undefined}
@@ -125,6 +138,7 @@ function ShopFields({ values }) {
     <>
       {" "}
       <Fields
+        defaults={values}
         names={[
           ["name", "Shop name"],
           ["street", "Street"],
@@ -133,7 +147,7 @@ function ShopFields({ values }) {
       <ShopAddress values={values} />
       <label>
         Business category
-        <Dropdown name="category">
+        <Dropdown name="category" defaultValue={values.category}>
           {[
             "Grocery",
             "Restaurant",
@@ -307,6 +321,8 @@ function PhotoInput({ limit, photos, setPhotos, shop }) {
 export default function Compose({
   data,
   shop,
+  editingShop,
+  cancel,
   business,
   send,
   busy,
@@ -318,13 +334,20 @@ export default function Compose({
     error: catalogError,
     refetch,
   } = useData("/marketplace/catalog", { enabled: !business });
-  const [values, update] = useState({});
+  const [values, update] = useState(() =>
+    editingShop
+      ? {
+          ...editingShop.address,
+          name: editingShop.name,
+          category: editingShop.category,
+        }
+      : {},
+  );
   const [photos, setPhotos] = useState([]);
   const [dateError, setDateError] = useState("");
   const shops = data.shops.filter((s) => s.isVerified);
   const selected = shops.find((s) => s._id === values.shop) || shops[0];
   const category = values.category;
-  const price = listingPrice(values.price);
   const area = shop
     ? [values.street, values.city === "__other" ? values.town : values.city]
         .filter(Boolean)
@@ -371,7 +394,8 @@ export default function Compose({
       }
       for (const photo of photos) payload.append("images", photo.file);
     }
-    send(shop ? "/shops" : "/publisher/listings", payload);
+    if (editingShop) send("/shops/" + editingShop._id + "/edit", payload);
+    else send(shop ? "/shops" : "/publisher/listings", payload);
   }
   return (
     <form
@@ -481,22 +505,10 @@ export default function Compose({
                 {!business && <Contact />}
               </div>
               {business && <Contact />}
-              <label>
-                <span className="row">
-                  Description
-                  <small aria-hidden="true">
-                    {values.description?.length || 0} / 1500
-                  </small>
-                </span>
-                <LimitedField
-                  as="textarea"
-                  name="description"
-                  required
-                  maxLength={1500}
-                  rows={3}
-                  placeholder="Describe what you offer and what people should know."
-                />
-              </label>
+              <DescriptionField
+                required
+                onChange={(description) => update((v) => ({ ...v, description }))}
+              />
               <label>
                 {category === "Events"
                   ? "Venue"
@@ -552,8 +564,11 @@ export default function Compose({
             Live preview
           </h2>
           <div className="compose-cover">
-            {photos.length ? (
-              <img alt="Cover preview" src={photos[0].url} />
+            {photos.length || editingShop?.shopImage ? (
+              <img
+                alt="Cover preview"
+                src={photos[0]?.url || editingShop.shopImage}
+              />
             ) : (
               <>
                 <ImagePlus />
@@ -579,28 +594,38 @@ export default function Compose({
               <MapPin />
               {area || "Area and city"}
             </span>
-            {price && (
-              <b>
-                {price}
-                {category === "Rentals" ? " / month" : ""}
-              </b>
-            )}
-            {values.description && <p>{values.description}</p>}
+            <ListingPrice price={values.price} original={values.original}>
+              {category === "Rentals" ? " / month" : ""}
+            </ListingPrice>
+            <Description text={values.description} compact />
           </div>
         </section>
         <div className="bill-card compose-section">
           <small>
-            {shop
-              ? "Submit your shop details for verification."
-              : "Only you can see your draft. Submit it from the dashboard when you’re ready."}
+            {editingShop
+              ? "Changes apply to existing offers. Choose a new photo only if you want to replace the current one."
+              : shop
+                ? "Submit your shop details for verification."
+                : "Only you can see your draft. Submit it from the dashboard when you’re ready."}
           </small>
           {(error || dateError) && (
             <div role="alert">{dateError || error?.message}</div>
           )}
           <button className="primary" disabled={busy}>
             <Save />
-            {busy ? "Saving…" : shop ? "Request verification" : "Save draft"}
+            {busy
+              ? "Saving…"
+              : editingShop
+                ? "Save changes"
+                : shop
+                  ? "Request verification"
+                  : "Save draft"}
           </button>
+          {editingShop && (
+            <button type="button" disabled={busy} onClick={cancel}>
+              Cancel
+            </button>
+          )}
         </div>
       </div>
     </form>

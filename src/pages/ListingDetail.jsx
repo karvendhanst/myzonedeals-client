@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { api, date, listingPrice, useData } from "../api/client";
 import "../styles/listingDetail.css";
+import Description from "../Description";
 
 function Gallery({ images, title }) {
   const [index, setIndex] = useState(0);
@@ -263,13 +264,6 @@ export default function Detail({ id }) {
                 </a>
               )}
             </div>
-            {(p.description || p.details) && (
-              <div className="detail-about">
-                <h2>About this listing</h2>
-                {p.description && <p>{p.description}</p>}
-                {p.details && <p>{p.details}</p>}
-              </div>
-            )}
             <button
               className="plain detail-report"
               disabled={!!report}
@@ -298,6 +292,13 @@ export default function Detail({ id }) {
               </div>
             </dialog>
           </section>
+          {(p.description?.trim() || p.details?.trim()) && (
+            <section className="detail-about">
+              <h2>About this listing</h2>
+              <Description text={p.description} />
+              <Description text={p.details} />
+            </section>
+          )}
         </div>
       )}
     </main>

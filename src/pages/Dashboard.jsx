@@ -1,4 +1,5 @@
 import LimitedField from "../LimitedField";
+import DescriptionField from "../DescriptionField";
 import Analytics from "./Analytics";
 import Dropdown from "../Dropdown";
 import { lazy, Suspense, useState } from "react";
@@ -18,7 +19,8 @@ import {
   Store,
 } from "lucide-react";
 import Compose from "./Compose";
-import { date, listingPrice } from "../api/client";
+import { date } from "../api/client";
+import ListingPrice from "./ListingPrice";
 import { AccountOverview, Invoices, Modal } from "./Billing";
 import "../styles/dashboard.css";
 const LocationFields = lazy(() =>
@@ -76,15 +78,7 @@ function EditPost({ p, send, theme, busy, close }) {
           defaultValue={p.title}
         />
       </label>
-      <label>
-        Description
-        <LimitedField
-          as="textarea"
-          name="description"
-          maxLength={1500}
-          defaultValue={p.description}
-        />
-      </label>
+      <DescriptionField defaultValue={p.description} />
       <div className="compose-pair">
         {p.shop && (
           <label>
@@ -143,7 +137,7 @@ function postStatus(p) {
   return "live";
 }
 
-function DashboardPosts({ data, business, theme, send, mutation }) {
+function DashboardPosts({ data, business, theme, send, mutation, editShop }) {
   const [query, search] = useState("");
   const [status, filter] = useState("");
   const [editing, edit] = useState(null);
@@ -190,6 +184,9 @@ function DashboardPosts({ data, business, theme, send, mutation }) {
                   ? "Verified"
                   : shop.status || "Awaiting approval"}
               </small>
+              <button disabled={busy} onClick={() => editShop(shop)}>
+                <Pencil /> Edit shop
+              </button>
             </div>
           ))}
         </section>
@@ -242,7 +239,6 @@ function DashboardPosts({ data, business, theme, send, mutation }) {
         {visible.map((p) => {
           const state = postStatus(p);
           const photo = p.images?.[0]?.url || p.images?.[0];
-          const price = listingPrice(p.status ? p.price : p.dealPrice);
           const end = p.end || p.validTill;
           return (
             <article className="bill-card dash-post" key={p._id}>
@@ -260,7 +256,10 @@ function DashboardPosts({ data, business, theme, send, mutation }) {
                       {state}
                     </span>
                     {p.category || "Offers"}
-                    {price && <b>{price}</b>}
+                    <ListingPrice
+                      price={p.status ? p.price : p.dealPrice}
+                      original={p.status ? p.original : p.price}
+                    />
                   </div>
                   <h3>{p.title}</h3>
                   <div className="dash-meta">
@@ -337,13 +336,15 @@ function DashboardPosts({ data, business, theme, send, mutation }) {
                 </div>
               </div>
               {editing === p._id && (
-                <EditPost
-                  p={p}
-                  send={send}
-                  theme={theme}
-                  busy={busy}
-                  close={() => edit(null)}
-                />
+                <Suspense fallback={<p role="status">Loading editor…</p>}>
+                  <EditPost
+                    p={p}
+                    send={send}
+                    theme={theme}
+                    busy={busy}
+                    close={() => edit(null)}
+                  />
+                </Suspense>
               )}
             </article>
           );
@@ -398,6 +399,8 @@ export default function Dashboard({
   set,
 }) {
   const overview = tab === "Overview";
+  const [selectedShop, selectShop] = useState(null);
+  const editingShop = tab === "Edit shop" ? selectedShop : null;
   function navigateTo(next) {
     mutation.reset();
     set(next);
@@ -455,6 +458,11 @@ export default function Dashboard({
           />
           {data.invoices?.length > 0 && <Invoices items={data.invoices} />}
           <DashboardPosts
+            editShop={(shop) => {
+              selectShop(shop);
+              navigateTo("Edit shop");
+              window.scrollTo(0, 0);
+            }}
             data={data}
             theme={theme}
             business={business}
@@ -464,18 +472,25 @@ export default function Dashboard({
           <Analytics data={data} business={business} postStatus={postStatus} />
         </>
       ) : (
-        <>
+        <Suspense fallback={<p role="status">Loading editor…</p>}>
           <Compose
-            locationFields={<LocationFields theme={theme} />}
+            locationFields={
+              <LocationFields
+                theme={theme}
+                coordinates={editingShop?.location?.coordinates}
+              />
+            }
             error={mutation.error}
             key={tab}
             data={data}
-            shop={tab === "Register shop"}
+            shop={tab === "Register shop" || !!editingShop}
+            editingShop={editingShop}
+            cancel={() => navigateTo("Overview")}
             business={business}
             busy={mutation.isPending}
             send={send}
           />
-        </>
+        </Suspense>
       )}
     </main>
   );

@@ -14,9 +14,10 @@ export const cache = new QueryClient({
 });
 export async function api(path, body, signal) {
   const file = body instanceof FormData;
-  const upload = file && (path === "/shops" || path === "/publisher/listings");
+  const shopUpload = path === "/shops" || path.startsWith("/shops/");
+  const upload = file && (shopUpload || path === "/publisher/listings");
   if (upload) {
-    await preparePhotos(body, path === "/shops" ? "shopImage" : "images");
+    await preparePhotos(body, shopUpload ? "shopImage" : "images");
     if ((await new Response(body).blob()).size > 1000000)
       throw Error("Upload too large. Shorten the text or remove a photo.");
     signal ??= AbortSignal.timeout(60000);
